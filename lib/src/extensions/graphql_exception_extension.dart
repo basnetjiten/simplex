@@ -37,7 +37,10 @@ extension GraphqlApiExceptionXGraphQl<TData, TVars>
         if (forceLogout) {
           return ApiException.sessionExpiredException(message: message);
         } else if (statusCode == 401) {
-          return ApiException.unAuthorizedException(message: message, code: code);
+          return ApiException.unAuthorizedException(
+            message: message,
+            code: code,
+          );
         } else if (statusCode == 403) {
           return ApiException.forbiddenException(message: message, code: code);
         }
@@ -46,7 +49,10 @@ extension GraphqlApiExceptionXGraphQl<TData, TVars>
         final String errorMessage = graphqlErrors!.first.message;
         return ApiException.serverException(message: errorMessage, code: code);
       } else {
-        return ApiException.serverException(message: 'Server Error', code: code);
+        return ApiException.serverException(
+          message: 'Server Error',
+          code: code,
+        );
       }
     } catch (_) {
       SimplexAppLogger.logDebug(

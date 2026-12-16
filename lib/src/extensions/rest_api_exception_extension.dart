@@ -39,7 +39,10 @@ extension RestApiExceptionDioX on DioException {
         if (forceLogout) {
           return ApiException.sessionExpiredException(message: message);
         } else if (statusCode == 401) {
-          return ApiException.unAuthorizedException(message: message, code: code);
+          return ApiException.unAuthorizedException(
+            message: message,
+            code: code,
+          );
         } else if (statusCode == 403) {
           return ApiException.forbiddenException(message: message, code: code);
         }
@@ -98,8 +101,8 @@ String? restErrorMessage(Object? body) {
 /// Reads the backend's machine-readable error code from a REST error body.
 ///
 /// Checked in order:
-/// 1. `{"code": "INSUFFICIENT_BALANCE"}`
-/// 2. `{"error": {"code": "INSUFFICIENT_BALANCE"}}` (envelope style)
+/// 1. `{"code": "OUT_OF_STOCK"}`
+/// 2. `{"error": {"code": "OUT_OF_STOCK"}}` (envelope style)
 /// 3. `{"errorCode": "..."}` or `{"error_code": "..."}`
 ///
 /// A numeric code is returned as a string. Returns `null` when the body isn't

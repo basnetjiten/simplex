@@ -51,8 +51,7 @@ import '../pagination/models/paginated_response_model.dart';
 /// }
 /// ```
 ///
-abstract class SimplexBloc<E, S> extends Bloc<E, S>
-    with SimplexBaseMixin<S> {
+abstract class SimplexBloc<E, S> extends Bloc<E, S> with SimplexBaseMixin<S> {
   SimplexBloc(super.state);
 
   /// Handles an API call that returns `Either<AppError, R>`
@@ -96,8 +95,7 @@ abstract class SimplexBloc<E, S> extends Bloc<E, S>
   }
 }
 
-abstract class SimplexCubit<S> extends Cubit<S>
-    with SimplexBaseMixin<S> {
+abstract class SimplexCubit<S> extends Cubit<S> with SimplexBaseMixin<S> {
   SimplexCubit(super.initialState);
 
   /// Handles an API call that returns `Either<AppError, R>`
@@ -177,7 +175,11 @@ mixin SimplexBaseMixin<S> on BlocBase<S> {
     } catch (error, stackTrace) {
       // A bug in the call or in onSuccess (e.g. a TypeError while mapping) must
       // still end in a terminal state, or the UI stays in loading forever.
-      log('SimplexBaseMixin Error: $error', error: error, stackTrace: stackTrace);
+      log(
+        'SimplexBaseMixin Error: $error',
+        error: error,
+        stackTrace: stackTrace,
+      );
       if (!isClosed) {
         emitState(
           _failureState(
@@ -209,7 +211,8 @@ mixin SimplexBaseMixin<S> on BlocBase<S> {
     final response = await call;
 
     return response.fold(
-      (error) => throw Exception(error.mapErrorMessage((String error) => error)),
+      (error) =>
+          throw Exception(error.mapErrorMessage((String error) => error)),
       (data) {
         return (data.items, data.hasNext ? page + 1 : null);
       },
