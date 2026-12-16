@@ -10,7 +10,7 @@ part 'app_error.freezed.dart';
 /// A domain-level failure, as returned on the left of an `EitherResponse`.
 ///
 /// [AppErrorCodeX.code] holds the backend's machine-readable error code (for
-/// example `KYC_REQUIRED`) when the server sent one. Branch on the code, never
+/// example `EMAIL_NOT_VERIFIED`) when the server sent one. Branch on the code, never
 /// on the message text, which may be translated.
 @freezed
 class AppError with _$AppError {
@@ -42,9 +42,9 @@ extension AppErrorCodeX on AppError {
   /// The backend's machine-readable error code, or `null` when the server sent
   /// none or the error didn't come from the server.
   String? get code => maybeWhen(
-        serverError: (String message, String? code) => code,
-        unAuthorized: (String? message, String? code) => code,
-        unAuthenticated: (String? message, String? code) => code,
-        orElse: () => null,
-      );
+    serverError: (String message, String? code) => code,
+    unAuthorized: (String? message, String? code) => code,
+    unAuthenticated: (String? message, String? code) => code,
+    orElse: () => null,
+  );
 }

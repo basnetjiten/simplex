@@ -11,7 +11,7 @@ part 'api_exception.freezed.dart';
 /// sources.
 ///
 /// [ApiExceptionCodeX.code] holds the backend's machine-readable error code
-/// (for example `INSUFFICIENT_BALANCE`) when the server sent one. Branch on the
+/// (for example `OUT_OF_STOCK`) when the server sent one. Branch on the
 /// code, never on the message text, which may be translated.
 @freezed
 class ApiException with _$ApiException implements Exception {
@@ -40,7 +40,8 @@ class ApiException with _$ApiException implements Exception {
     String? code,
   }) = _ForbiddenException;
 
-  const factory ApiException.timeOut({required String message}) = _TimeOutException;
+  const factory ApiException.timeOut({required String message}) =
+      _TimeOutException;
 }
 
 /// Reads the backend error code from any [ApiException].
@@ -48,9 +49,9 @@ extension ApiExceptionCodeX on ApiException {
   /// The backend's machine-readable error code, or `null` when the server sent
   /// none or the failure never reached the server.
   String? get code => maybeWhen(
-        serverException: (String message, String? code) => code,
-        unAuthorizedException: (String? message, String? code) => code,
-        forbiddenException: (String? message, String? code) => code,
-        orElse: () => null,
-      );
+    serverException: (String message, String? code) => code,
+    unAuthorizedException: (String? message, String? code) => code,
+    forbiddenException: (String? message, String? code) => code,
+    orElse: () => null,
+  );
 }

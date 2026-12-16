@@ -12,10 +12,10 @@ class AuthEvent {
   final String message;
 
   /// The backend's machine-readable error code (for example
-  /// `ACCOUNT_SUSPENDED`), or `null` when the server sent none.
+  /// `ACCOUNT_LOCKED`), or `null` when the server sent none.
   ///
   /// Use it to tell a lost session or a blocked account (sign out) from a 403
-  /// that a feature handles itself (for example `KYC_REQUIRED`).
+  /// that a feature handles itself (for example `EMAIL_NOT_VERIFIED`).
   final String? code;
 
   AuthEvent(this.type, this.message, {this.code});

@@ -24,11 +24,19 @@ extension SupabaseExceptionX on Object {
 
       if (forceLogout) {
         return ApiException.sessionExpiredException(message: message);
-      } else if (statusCode == 401 || self.code == 'PGRST301' || self.code == 'PGRST302') {
+      } else if (statusCode == 401 ||
+          self.code == 'PGRST301' ||
+          self.code == 'PGRST302') {
         // PGRST301/302 typically relate to JWT/auth claims issues in Postgrest
-        return ApiException.unAuthorizedException(message: message, code: self.code);
+        return ApiException.unAuthorizedException(
+          message: message,
+          code: self.code,
+        );
       } else if (statusCode == 403) {
-        return ApiException.forbiddenException(message: message, code: self.code);
+        return ApiException.forbiddenException(
+          message: message,
+          code: self.code,
+        );
       }
 
       return ApiException.serverException(message: message, code: self.code);
@@ -36,14 +44,24 @@ extension SupabaseExceptionX on Object {
 
     if (self is AuthException) {
       final message = self.message;
-      final statusCode = self.statusCode != null ? int.tryParse(self.statusCode!) : null;
+      final statusCode = self.statusCode != null
+          ? int.tryParse(self.statusCode!)
+          : null;
 
       if (forceLogout) {
         return ApiException.sessionExpiredException(message: message);
-      } else if (statusCode == 401 || message.contains('invalid_grant') || message.contains('expired')) {
-        return ApiException.unAuthorizedException(message: message, code: self.code);
+      } else if (statusCode == 401 ||
+          message.contains('invalid_grant') ||
+          message.contains('expired')) {
+        return ApiException.unAuthorizedException(
+          message: message,
+          code: self.code,
+        );
       } else if (statusCode == 403) {
-        return ApiException.forbiddenException(message: message, code: self.code);
+        return ApiException.forbiddenException(
+          message: message,
+          code: self.code,
+        );
       }
 
       return ApiException.serverException(message: message, code: self.code);
@@ -51,12 +69,20 @@ extension SupabaseExceptionX on Object {
 
     if (self is StorageException) {
       final message = self.message;
-      final statusCode = self.statusCode != null ? int.tryParse(self.statusCode!) : null;
+      final statusCode = self.statusCode != null
+          ? int.tryParse(self.statusCode!)
+          : null;
 
       if (statusCode == 401) {
-        return ApiException.unAuthorizedException(message: message, code: self.error);
+        return ApiException.unAuthorizedException(
+          message: message,
+          code: self.error,
+        );
       } else if (statusCode == 403) {
-        return ApiException.forbiddenException(message: message, code: self.error);
+        return ApiException.forbiddenException(
+          message: message,
+          code: self.error,
+        );
       }
 
       return ApiException.serverException(message: message, code: self.error);
