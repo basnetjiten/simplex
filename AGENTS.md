@@ -80,7 +80,7 @@ The Dio `AuthInterceptor` only refreshes and retries. When the refresh fails it 
 
 Calls where a 401/403 is an expected answer, such as sign-in with a wrong password, pass `notifyAuthErrors: false` to `executeRestApiCall`, `executeGraphqlApiCall` or `executeSupabaseCall`.
 
-`AuthEvent.code` is the backend error code. The listener signs out on a 401, and on a 403 only for codes that mean the account is blocked. Other 403s, such as `KYC_REQUIRED`, are handled by the feature that made the call.
+`AuthEvent.code` is the backend error code. The listener signs out on a 401, and on a 403 only for codes that mean the account is blocked. Other 403s, such as `EMAIL_NOT_VERIFIED`, are handled by the feature that made the call.
 
 ### Error codes
 `ApiException` and `AppError` keep the backend's machine-readable code; read it with `error.code`. A cubit that needs a different state per code uses `handleAPICall(onError: (AppError error) => ...)` and switches on `error.code`, never on the message text.
@@ -177,3 +177,10 @@ The cubit also allows for local state mutation directly without needing network 
 
 > [!TIP]
 > Use **Subclassing** only when you need to add custom methods (e.g. `upvote()`). For simple lists, **Direct Instantiation** with a `cacheKey` is preferred to reduce boilerplate.
+## 8. Working on this package
+
+- `flutter analyze lib test` must report no issues, and `dart format` must leave the hand-written files unchanged (generated `*.freezed.dart` / `*.g.dart` are skipped).
+- `flutter test` runs the suite. `flutter test --coverage` writes `coverage/lcov.info`, which git ignores.
+- Regenerate freezed and json code with `dart run build_runner build --delete-conflicting-outputs`.
+- Tests use small hand-written fakes instead of a mocking library: a Dio `HttpClientAdapter` stub, a ferry `Client` fake, `MockClient` from `package:http/testing.dart`, and a fake `BaseCacheManager` for images. Log output can be captured by assigning `SimplexAppLogger.logger`.
+- `example/` is a consumer of the public API. After an API change run `flutter analyze` and `flutter test` there too.

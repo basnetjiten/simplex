@@ -6,6 +6,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+/// A [TextFormField] with the package's defaults: a filled field, no counter,
+/// and the keyboard dismissed when the user taps outside or finishes editing.
+///
+/// With `keyboardType: TextInputType.visiblePassword` the suffix becomes a
+/// show/hide toggle: [onSuffixPressed] flips [obscureText], and
+/// [passwordIcon] / [passwordObscureIcon] / [passwordIconSize] style it.
 class SimplexFormField extends StatelessWidget {
   const SimplexFormField({
     super.key,
@@ -135,8 +141,7 @@ class SimplexFormField extends StatelessWidget {
     ),
     onTapOutside:
         onTapOutside ??
-        (PointerDownEvent data) =>
-            FocusScope.of(context).requestFocus(FocusNode()),
+        (PointerDownEvent _) => FocusScope.of(context).unfocus(),
     cursorColor: cursorColor,
     enableSuggestions: enableSuggestions,
     cursorHeight: cursorHeight ?? 16.0,
@@ -150,7 +155,13 @@ class SimplexFormField extends StatelessWidget {
     onTap: onTap,
     readOnly: readonly,
     style: style,
-    maxLines: maxLines,
+    // TextFormField refuses an obscured field with more than one line, and a
+    // password field should not change height when its text is revealed.
+    maxLines:
+        maxLines ??
+        (obscureText || keyboardType == TextInputType.visiblePassword
+            ? 1
+            : null),
     minLines: minLines,
     keyboardType: keyboardType,
     textInputAction: inputAction ?? TextInputAction.next,
@@ -159,8 +170,7 @@ class SimplexFormField extends StatelessWidget {
     autovalidateMode: autoValidateMode,
     maxLength: maxLength,
     onEditingComplete:
-        onEditingComplete ??
-        () => FocusScope.of(context).requestFocus(FocusNode()),
+        onEditingComplete ?? () => FocusScope.of(context).unfocus(),
     decoration:
         inputDecoration ??
         InputDecoration(
@@ -182,13 +192,21 @@ class SimplexFormField extends StatelessWidget {
           hintText: hintText,
           hintStyle: hintStyle,
           errorMaxLines: errorMaxLines ?? 2,
+          errorStyle: errorFontSize == null
+              ? null
+              : TextStyle(fontSize: errorFontSize),
           errorText: errorText,
           suffixIcon: keyboardType == TextInputType.visiblePassword
               ? IconButton(
                   onPressed: onSuffixPressed,
-                  icon: !obscureText
-                      ? suffixIcon ?? const Icon(Icons.visibility)
-                      : suffixIcon ?? const Icon(Icons.visibility_off),
+                  iconSize: passwordIconSize,
+                  icon:
+                      suffixIcon ??
+                      Icon(
+                        obscureText
+                            ? passwordObscureIcon ?? Icons.visibility_off
+                            : passwordIcon ?? Icons.visibility,
+                      ),
                   color: !obscureText
                       ? obscureColor ?? Colors.black
                       : nonObscureColor ?? Colors.black,

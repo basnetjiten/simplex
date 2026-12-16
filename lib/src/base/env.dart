@@ -3,6 +3,7 @@
  * @Date: 31/03/2026
  */
 
+/// The configuration values an app hands to [Env.initEnv].
 abstract class EnvVars {
   String get baseUrl;
 
@@ -19,12 +20,15 @@ abstract class EnvVars {
   String? get supabaseAnonKey => null;
 }
 
+/// App-wide access to the [EnvVars] passed to [initEnv].
+///
+/// Reading a value before [initEnv] throws a [StateError] that says so.
 class Env implements EnvVars {
   Env._();
 
   static Env? _instance;
 
-  late EnvVars _env;
+  EnvVars? _env;
 
   /// Returns an instance using the default [Env].
   static Env get instance {
@@ -32,26 +36,35 @@ class Env implements EnvVars {
     return _instance!;
   }
 
+  /// Whether [initEnv] has been called.
+  bool get isInitialized => _env != null;
+
   void initEnv(EnvVars incomingEnv) => _env = incomingEnv;
 
-  @override
-  String get baseUrl => _env.baseUrl;
+  EnvVars get _vars =>
+      _env ??
+      (throw StateError(
+        'Env is not initialized: call Env.instance.initEnv(...) first.',
+      ));
 
   @override
-  String get graphqlEndPoint => _env.graphqlEndPoint;
+  String get baseUrl => _vars.baseUrl;
 
   @override
-  String get androidClientId => _env.androidClientId;
+  String get graphqlEndPoint => _vars.graphqlEndPoint;
 
   @override
-  String get iosClientId => _env.iosClientId;
+  String get androidClientId => _vars.androidClientId;
 
   @override
-  String get serverClientId => _env.serverClientId;
+  String get iosClientId => _vars.iosClientId;
 
   @override
-  String? get supabaseUrl => _env.supabaseUrl;
+  String get serverClientId => _vars.serverClientId;
 
   @override
-  String? get supabaseAnonKey => _env.supabaseAnonKey;
+  String? get supabaseUrl => _vars.supabaseUrl;
+
+  @override
+  String? get supabaseAnonKey => _vars.supabaseAnonKey;
 }
