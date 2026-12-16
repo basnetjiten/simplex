@@ -40,27 +40,31 @@ class AuthErrorInterceptor implements SimplexAuthErrorInterceptor {
   void intercept(ApiException exception) {
     exception.maybeWhen(
       orElse: () {},
-      unAuthorizedException: (String? message) =>
-          onUnAuthenticated(message ?? 'Un-Authenticated'),
+      unAuthorizedException: (String? message, String? code) =>
+          onUnAuthenticated(message ?? 'Un-Authenticated', code: code),
       sessionExpiredException: (String? message) =>
           onSessionExpired(message ?? 'Session Expired'),
-      forbiddenException: (String? message) =>
-          onForbidden(message ?? 'Forbidden'),
+      forbiddenException: (String? message, String? code) =>
+          onForbidden(message ?? 'Forbidden', code: code),
     );
   }
 
   @override
-  void onForbidden(String message) {
-    _authEventBus.emit(AuthEvent(AuthErrorType.forbidden, message));
+  void onForbidden(String message, {String? code}) {
+    _authEventBus.emit(AuthEvent(AuthErrorType.forbidden, message, code: code));
   }
 
   @override
-  void onUnAuthenticated(String message) {
-    _authEventBus.emit(AuthEvent(AuthErrorType.unAuthenticated, message));
+  void onUnAuthenticated(String message, {String? code}) {
+    _authEventBus.emit(
+      AuthEvent(AuthErrorType.unAuthenticated, message, code: code),
+    );
   }
 
   @override
-  void onSessionExpired(String message) {
-    _authEventBus.emit(AuthEvent(AuthErrorType.sessionExpired, message));
+  void onSessionExpired(String message, {String? code}) {
+    _authEventBus.emit(
+      AuthEvent(AuthErrorType.sessionExpired, message, code: code),
+    );
   }
 }

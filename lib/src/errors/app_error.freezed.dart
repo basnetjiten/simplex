@@ -137,13 +137,13 @@ return unSupportedPlatform(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String message)?  serverError,TResult Function( String message)?  validationError,TResult Function()?  unAuthorized,TResult Function()?  unAuthenticated,TResult Function()?  noInternet,TResult Function( String message)?  timeOut,TResult Function( String message)?  unSupportedPlatform,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String message,  String? code)?  serverError,TResult Function( String message)?  validationError,TResult Function( String? message,  String? code)?  unAuthorized,TResult Function( String? message,  String? code)?  unAuthenticated,TResult Function()?  noInternet,TResult Function( String message)?  timeOut,TResult Function( String message)?  unSupportedPlatform,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ServerError() when serverError != null:
-return serverError(_that.message);case _ValidationError() when validationError != null:
+return serverError(_that.message,_that.code);case _ValidationError() when validationError != null:
 return validationError(_that.message);case _UnAuthorized() when unAuthorized != null:
-return unAuthorized();case _UnAuthenticated() when unAuthenticated != null:
-return unAuthenticated();case _NoInternet() when noInternet != null:
+return unAuthorized(_that.message,_that.code);case _UnAuthenticated() when unAuthenticated != null:
+return unAuthenticated(_that.message,_that.code);case _NoInternet() when noInternet != null:
 return noInternet();case _TimeOut() when timeOut != null:
 return timeOut(_that.message);case _UnSupportedPlatform() when unSupportedPlatform != null:
 return unSupportedPlatform(_that.message);case _:
@@ -164,13 +164,13 @@ return unSupportedPlatform(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String message)  serverError,required TResult Function( String message)  validationError,required TResult Function()  unAuthorized,required TResult Function()  unAuthenticated,required TResult Function()  noInternet,required TResult Function( String message)  timeOut,required TResult Function( String message)  unSupportedPlatform,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String message,  String? code)  serverError,required TResult Function( String message)  validationError,required TResult Function( String? message,  String? code)  unAuthorized,required TResult Function( String? message,  String? code)  unAuthenticated,required TResult Function()  noInternet,required TResult Function( String message)  timeOut,required TResult Function( String message)  unSupportedPlatform,}) {final _that = this;
 switch (_that) {
 case _ServerError():
-return serverError(_that.message);case _ValidationError():
+return serverError(_that.message,_that.code);case _ValidationError():
 return validationError(_that.message);case _UnAuthorized():
-return unAuthorized();case _UnAuthenticated():
-return unAuthenticated();case _NoInternet():
+return unAuthorized(_that.message,_that.code);case _UnAuthenticated():
+return unAuthenticated(_that.message,_that.code);case _NoInternet():
 return noInternet();case _TimeOut():
 return timeOut(_that.message);case _UnSupportedPlatform():
 return unSupportedPlatform(_that.message);case _:
@@ -190,13 +190,13 @@ return unSupportedPlatform(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String message)?  serverError,TResult? Function( String message)?  validationError,TResult? Function()?  unAuthorized,TResult? Function()?  unAuthenticated,TResult? Function()?  noInternet,TResult? Function( String message)?  timeOut,TResult? Function( String message)?  unSupportedPlatform,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String message,  String? code)?  serverError,TResult? Function( String message)?  validationError,TResult? Function( String? message,  String? code)?  unAuthorized,TResult? Function( String? message,  String? code)?  unAuthenticated,TResult? Function()?  noInternet,TResult? Function( String message)?  timeOut,TResult? Function( String message)?  unSupportedPlatform,}) {final _that = this;
 switch (_that) {
 case _ServerError() when serverError != null:
-return serverError(_that.message);case _ValidationError() when validationError != null:
+return serverError(_that.message,_that.code);case _ValidationError() when validationError != null:
 return validationError(_that.message);case _UnAuthorized() when unAuthorized != null:
-return unAuthorized();case _UnAuthenticated() when unAuthenticated != null:
-return unAuthenticated();case _NoInternet() when noInternet != null:
+return unAuthorized(_that.message,_that.code);case _UnAuthenticated() when unAuthenticated != null:
+return unAuthenticated(_that.message,_that.code);case _NoInternet() when noInternet != null:
 return noInternet();case _TimeOut() when timeOut != null:
 return timeOut(_that.message);case _UnSupportedPlatform() when unSupportedPlatform != null:
 return unSupportedPlatform(_that.message);case _:
@@ -211,10 +211,11 @@ return unSupportedPlatform(_that.message);case _:
 
 
 class _ServerError implements AppError {
-  const _ServerError({required this.message});
+  const _ServerError({required this.message, this.code});
   
 
  final  String message;
+ final  String? code;
 
 /// Create a copy of AppError
 /// with the given fields replaced by the non-null parameter values.
@@ -226,16 +227,16 @@ _$ServerErrorCopyWith<_ServerError> get copyWith => __$ServerErrorCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServerError&&(identical(other.message, message) || other.message == message));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServerError&&(identical(other.message, message) || other.message == message)&&(identical(other.code, code) || other.code == code));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode => Object.hash(runtimeType,message,code);
 
 @override
 String toString() {
-  return 'AppError.serverError(message: $message)';
+  return 'AppError.serverError(message: $message, code: $code)';
 }
 
 
@@ -246,7 +247,7 @@ abstract mixin class _$ServerErrorCopyWith<$Res> implements $AppErrorCopyWith<$R
   factory _$ServerErrorCopyWith(_ServerError value, $Res Function(_ServerError) _then) = __$ServerErrorCopyWithImpl;
 @useResult
 $Res call({
- String message
+ String message, String? code
 });
 
 
@@ -263,10 +264,11 @@ class __$ServerErrorCopyWithImpl<$Res>
 
 /// Create a copy of AppError
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? message = null,Object? code = freezed,}) {
   return _then(_ServerError(
 message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String,
+as String,code: freezed == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -343,65 +345,137 @@ as String,
 
 
 class _UnAuthorized implements AppError {
-  const _UnAuthorized();
+  const _UnAuthorized({this.message, this.code});
   
 
+ final  String? message;
+ final  String? code;
 
-
+/// Create a copy of AppError
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$UnAuthorizedCopyWith<_UnAuthorized> get copyWith => __$UnAuthorizedCopyWithImpl<_UnAuthorized>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UnAuthorized);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UnAuthorized&&(identical(other.message, message) || other.message == message)&&(identical(other.code, code) || other.code == code));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode => Object.hash(runtimeType,message,code);
 
 @override
 String toString() {
-  return 'AppError.unAuthorized()';
+  return 'AppError.unAuthorized(message: $message, code: $code)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class _$UnAuthorizedCopyWith<$Res> implements $AppErrorCopyWith<$Res> {
+  factory _$UnAuthorizedCopyWith(_UnAuthorized value, $Res Function(_UnAuthorized) _then) = __$UnAuthorizedCopyWithImpl;
+@useResult
+$Res call({
+ String? message, String? code
+});
 
 
+
+
+}
+/// @nodoc
+class __$UnAuthorizedCopyWithImpl<$Res>
+    implements _$UnAuthorizedCopyWith<$Res> {
+  __$UnAuthorizedCopyWithImpl(this._self, this._then);
+
+  final _UnAuthorized _self;
+  final $Res Function(_UnAuthorized) _then;
+
+/// Create a copy of AppError
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? message = freezed,Object? code = freezed,}) {
+  return _then(_UnAuthorized(
+message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,code: freezed == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
 
 /// @nodoc
 
 
 class _UnAuthenticated implements AppError {
-  const _UnAuthenticated();
+  const _UnAuthenticated({this.message, this.code});
   
 
+ final  String? message;
+ final  String? code;
 
-
+/// Create a copy of AppError
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$UnAuthenticatedCopyWith<_UnAuthenticated> get copyWith => __$UnAuthenticatedCopyWithImpl<_UnAuthenticated>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UnAuthenticated);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UnAuthenticated&&(identical(other.message, message) || other.message == message)&&(identical(other.code, code) || other.code == code));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode => Object.hash(runtimeType,message,code);
 
 @override
 String toString() {
-  return 'AppError.unAuthenticated()';
+  return 'AppError.unAuthenticated(message: $message, code: $code)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class _$UnAuthenticatedCopyWith<$Res> implements $AppErrorCopyWith<$Res> {
+  factory _$UnAuthenticatedCopyWith(_UnAuthenticated value, $Res Function(_UnAuthenticated) _then) = __$UnAuthenticatedCopyWithImpl;
+@useResult
+$Res call({
+ String? message, String? code
+});
 
 
+
+
+}
+/// @nodoc
+class __$UnAuthenticatedCopyWithImpl<$Res>
+    implements _$UnAuthenticatedCopyWith<$Res> {
+  __$UnAuthenticatedCopyWithImpl(this._self, this._then);
+
+  final _UnAuthenticated _self;
+  final $Res Function(_UnAuthenticated) _then;
+
+/// Create a copy of AppError
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? message = freezed,Object? code = freezed,}) {
+  return _then(_UnAuthenticated(
+message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,code: freezed == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
 
 /// @nodoc
 

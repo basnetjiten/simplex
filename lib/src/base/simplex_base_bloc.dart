@@ -51,8 +51,7 @@ import '../pagination/models/paginated_response_model.dart';
 /// }
 /// ```
 ///
-abstract class SimplexBloc<E, S> extends Bloc<E, S>
-    with SimplexBaseMixin<S> {
+abstract class SimplexBloc<E, S> extends Bloc<E, S> with SimplexBaseMixin<S> {
   SimplexBloc(super.state);
 
   /// Handles an API call that returns `Either<AppError, R>`
@@ -60,19 +59,25 @@ abstract class SimplexBloc<E, S> extends Bloc<E, S>
   /// - [emitter] is optional for use in BlocBuilders or event handlers
   /// - [call] is the API function returning `Either<AppError, R>`
   /// - [onSuccess] maps the success result to a new state
-  /// - [onFailure] maps error messages to a state
-  /// - [onInvalid] optional, for handling invalid state separately
+  /// - [onFailure] maps the error message to a state
+  /// - [onError] maps the [AppError] itself to a state, for when the state
+  ///   depends on the error type or `error.code`. It takes precedence over
+  ///   [onFailure]; pass at least one of the two.
+  /// - [onInvalid] optional, for an [AppError] thrown on purpose (e.g. a
+  ///   validation error)
   Future<void> handleAPICall<R>({
     required Emitter<S> emitter,
     required Future<Either<AppError, R>> call,
     required S Function(R data) onSuccess,
-    required S Function(String error) onFailure,
+    S Function(String error)? onFailure,
+    S Function(AppError error)? onError,
     S Function(String error)? onInvalid,
   }) async {
     await performAPICall<R>(
       call: call,
       onSuccess: onSuccess,
       onFailure: onFailure,
+      onError: onError,
       onInvalid: onInvalid,
       emitState: emitter.call,
     );
@@ -90,25 +95,30 @@ abstract class SimplexBloc<E, S> extends Bloc<E, S>
   }
 }
 
-abstract class SimplexCubit<S> extends Cubit<S>
-    with SimplexBaseMixin<S> {
+abstract class SimplexCubit<S> extends Cubit<S> with SimplexBaseMixin<S> {
   SimplexCubit(super.initialState);
 
   /// Handles an API call that returns `Either<AppError, R>`
   /// - [call] is the API function returning `Either<AppError, R>`
   /// - [onSuccess] maps the success result to a new state
-  /// - [onFailure] maps error messages to a state
-  /// - [onInvalid] optional, for handling invalid state separately
+  /// - [onFailure] maps the error message to a state
+  /// - [onError] maps the [AppError] itself to a state, for when the state
+  ///   depends on the error type or `error.code`. It takes precedence over
+  ///   [onFailure]; pass at least one of the two.
+  /// - [onInvalid] optional, for an [AppError] thrown on purpose (e.g. a
+  ///   validation error)
   Future<void> handleAPICall<R>({
     required Future<Either<AppError, R>> call,
     required S Function(R data) onSuccess,
-    required S Function(String error) onFailure,
+    S Function(String error)? onFailure,
+    S Function(AppError error)? onError,
     S Function(String error)? onInvalid,
   }) async {
     await performAPICall<R>(
       call: call,
       onSuccess: onSuccess,
       onFailure: onFailure,
+      onError: onError,
       onInvalid: onInvalid,
       emitState: emit,
     );
@@ -135,10 +145,15 @@ mixin SimplexBaseMixin<S> on BlocBase<S> {
   Future<void> performAPICall<R>({
     required Future<Either<AppError, R>> call,
     required S Function(R data) onSuccess,
-    required S Function(String error) onFailure,
     required void Function(S) emitState,
+    S Function(String error)? onFailure,
+    S Function(AppError error)? onError,
     S Function(String error)? onInvalid,
   }) async {
+    assert(
+      onFailure != null || onError != null,
+      'handleAPICall needs onFailure or onError.',
+    );
     if (isClosed) return;
 
     try {
@@ -146,30 +161,46 @@ mixin SimplexBaseMixin<S> on BlocBase<S> {
       if (isClosed) return;
 
       response.fold(
-        (error) => _emitError(error, onFailure, emitState),
+        (error) => emitState(_failureState(error, onFailure, onError)),
         (data) => emitState(onSuccess(data)),
       );
     } on AppError catch (error) {
       if (!isClosed) {
-        _emitError(error, onInvalid ?? onFailure, emitState);
+        emitState(
+          onInvalid != null
+              ? error.mapErrorMessage<S>(onInvalid)
+              : _failureState(error, onFailure, onError),
+        );
       }
     } catch (error, stackTrace) {
       // A bug in the call or in onSuccess (e.g. a TypeError while mapping) must
       // still end in a terminal state, or the UI stays in loading forever.
-      log('SimplexBaseMixin Error: $error', error: error, stackTrace: stackTrace);
+      log(
+        'SimplexBaseMixin Error: $error',
+        error: error,
+        stackTrace: stackTrace,
+      );
       if (!isClosed) {
-        emitState(onFailure(_unexpectedErrorMessage));
+        emitState(
+          _failureState(
+            const AppError.serverError(message: _unexpectedErrorMessage),
+            onFailure,
+            onError,
+          ),
+        );
       }
     }
   }
 
-  void _emitError(
+  S _failureState(
     AppError error,
-    S Function(String) onInvalidOrFailure,
-    void Function(S) emitState,
+    S Function(String error)? onFailure,
+    S Function(AppError error)? onError,
   ) {
-    final state = error.mapErrorMessage<S>(onInvalidOrFailure);
-    emitState(state);
+    if (onError != null) {
+      return onError(error);
+    }
+    return error.mapErrorMessage<S>(onFailure!);
   }
 
   /// Internal method to handle paginated API calls.
@@ -180,7 +211,8 @@ mixin SimplexBaseMixin<S> on BlocBase<S> {
     final response = await call;
 
     return response.fold(
-      (error) => throw Exception(error.mapErrorMessage((String error) => error)),
+      (error) =>
+          throw Exception(error.mapErrorMessage((String error) => error)),
       (data) {
         return (data.items, data.hasNext ? page + 1 : null);
       },

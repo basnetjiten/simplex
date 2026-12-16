@@ -67,6 +67,26 @@ SimplexAuthEventBus.instance.events.listen((AuthEvent event) {
 - Your Dio auth interceptor should refresh and retry. When the refresh fails, pass the error on, or reject with `DioException(requestOptions: options, error: ApiException.sessionExpiredException())`. Don't publish an event from the interceptor too.
 - Several requests that fail together each publish an event, so make sign-out safe to run twice.
 - Pass `notifyAuthErrors: false` (REST, GraphQL and Supabase) for calls where a 401/403 is an expected answer.
+- `AuthEvent.code` carries the backend error code, so the listener can sign out only for a lost session or a blocked account, and leave other 403s (such as `EMAIL_NOT_VERIFIED`) to the feature.
+
+#### **Error codes**
+`ApiException` and `AppError` keep the backend's machine-readable error code when the server sends one. Read it with `error.code`. It comes from:
+- REST: `code`, `error.code`, `errorCode` or `error_code` in the error body
+- GraphQL: `extensions.response.code`, then `extensions.code`
+- Supabase: `PostgrestException.code`, `AuthException.code`, `StorageException.error`, or the Edge Function's JSON error body
+
+Branch on the code, never on the message text, which may be translated. `handleAPICall(onError:)` gives you the whole `AppError`:
+
+```dart
+await handleAPICall<Order>(
+  call: _repository.placeOrder(cartId),
+  onSuccess: (Order order) => state.copyWith(order: order),
+  onError: (AppError error) => switch (error.code) {
+    'EMAIL_NOT_VERIFIED' => state.copyWith(needsVerification: true),
+    _ => state.copyWith(error: error.mapErrorMessage((String message) => message)),
+  },
+);
+```
 
 #### **Repository**
 Use `SimplexBaseRepository` to wrap remote calls into an `EitherResponse`. It converts `ApiException` (data layer) into `AppError` (domain layer) automatically.
@@ -99,7 +119,29 @@ final emailField = Field<String>(value: '').validate([
 ]);
 ```
 
+### 5. Logging
+`SimplexAppLogger` writes everything the package logs. Replace its logger to change the printer, the output or the level, for example in release builds or in tests:
+
+```dart
+import 'package:logger/logger.dart';
+import 'package:simplex/simplex_logging.dart';
+
+SimplexAppLogger.logger = Logger(
+  level: Level.warning,
+  printer: SimplePrinter(),
+);
+```
+
+`SupabaseLoggerClient` (pass it as `httpClient` to `SimplexSupabase.initialize`) logs each request and response. Credential headers such as `Authorization` and `apikey` are logged as `<redacted>`.
+
 ---
+
+## 🔄 Migration Guide (0.0.8 to 0.0.9)
+
+### Error codes
+- `ApiException.serverException`, `unAuthorizedException` and `forbiddenException`, and `AppError.serverError`, `unAuthorized` and `unAuthenticated`, take an optional `code`. Their `when`/`maybeWhen` callbacks get the extra arguments, for example `serverError: (String message, String? code) => ...` and `unAuthorized: (String? message, String? code) => ...`. Code that creates these errors compiles unchanged.
+- **401 vs 403 in the domain**: a 401 or an expired session is now `AppError.unAuthenticated`, and a 403 is `AppError.unAuthorized`. Before, all three were `unAuthorized`. Both keep the server message, so `onFailure` shows it instead of a generic text.
+- If you only need the text, `error.mapErrorMessage((String message) => message)` keeps working for every case and needs no change.
 
 ## 🔄 Migration Guide (0.0.7 to 0.0.8)
 

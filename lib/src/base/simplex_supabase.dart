@@ -40,27 +40,55 @@ class SimplexSupabase {
 
 /// A custom [http.Client] that logs request and response metadata.
 /// Useful for debugging Supabase REST / Storage / RPC calls.
+///
+/// Credential headers (see [redactedHeaders]) are logged as `<redacted>`, so
+/// access tokens and API keys never reach the log output.
 class SupabaseLoggerClient extends http.BaseClient {
   final http.Client _inner;
+  int _nextRequestId = 0;
 
   SupabaseLoggerClient([http.Client? inner]) : _inner = inner ?? http.Client();
 
+  /// Header names (lower case) whose values are never logged.
+  static const Set<String> redactedHeaders = <String>{
+    'authorization',
+    'apikey',
+    'x-api-key',
+    'cookie',
+    'set-cookie',
+    'proxy-authorization',
+  };
+
+  /// [headers] with every value in [redactedHeaders] replaced by
+  /// `<redacted>`.
+  static Map<String, String> redactHeaders(Map<String, String> headers) {
+    return <String, String>{
+      for (final MapEntry<String, String> entry in headers.entries)
+        entry.key: redactedHeaders.contains(entry.key.toLowerCase())
+            ? '<redacted>'
+            : entry.value,
+    };
+  }
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    final String requestId = DateTime.now().millisecondsSinceEpoch.toString();
+    final int requestId = ++_nextRequestId;
     SimplexAppLogger.logInfo(
-      info: '🌐 [Supabase Req #$requestId] ${request.method} ${request.url}\n'
-          'Headers: ${request.headers}',
+      info:
+          '🌐 [Supabase Req #$requestId] ${request.method} ${request.url}\n'
+          'Headers: ${redactHeaders(request.headers)}',
     );
 
     try {
-      final response = await _inner.send(request);
-      
+      final http.StreamedResponse response = await _inner.send(request);
+
       SimplexAppLogger.logInfo(
-        info: '✅ [Supabase Res #$requestId] Status: ${response.statusCode} for ${request.url}\n'
-            'Headers: ${response.headers}',
+        info:
+            '✅ [Supabase Res #$requestId] Status: ${response.statusCode} '
+            'for ${request.url}\n'
+            'Headers: ${redactHeaders(response.headers)}',
       );
-      
+
       return response;
     } catch (e, stackTrace) {
       SimplexAppLogger.logAppError(
