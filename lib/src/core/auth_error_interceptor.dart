@@ -1,10 +1,10 @@
 /*
  * @Author: Jiten Basnet
- * @Company: EB Pearls
  * @Date: 13/12/2024
  */
 
 import '../base/simplex_auth_error_interceptor.dart';
+import '../errors/api_exception.dart';
 import 'simplex_auth_event_bus.dart';
 
 /// A singleton interceptor that handles authentication-related errors by emitting
@@ -14,6 +14,10 @@ import 'simplex_auth_event_bus.dart';
 /// - [onForbidden]: Handles 403 Forbidden errors
 /// - [onUnAuthenticated]: Handles 401 Unauthorized errors
 /// - [onSessionExpired]: Handles session expiration scenarios
+///
+/// The REST, GraphQL and Supabase remote sources call [intercept] for every
+/// [ApiException] they throw, so an app listens to [SimplexAuthEventBus] once
+/// and gets the same events whatever the transport.
 ///
 /// The interceptor uses the singleton pattern to ensure a single point of control
 /// for authentication error handling throughout the application.
@@ -26,6 +30,24 @@ class AuthErrorInterceptor implements SimplexAuthErrorInterceptor {
   static AuthErrorInterceptor get instance => _instance;
 
   final SimplexAuthEventBus _authEventBus = SimplexAuthEventBus.instance;
+
+  /// Publishes [exception] on the [SimplexAuthEventBus] when it is an
+  /// authentication error, and does nothing for any other error.
+  ///
+  /// - [ApiException.unAuthorizedException] → [AuthErrorType.unAuthenticated]
+  /// - [ApiException.sessionExpiredException] → [AuthErrorType.sessionExpired]
+  /// - [ApiException.forbiddenException] → [AuthErrorType.forbidden]
+  void intercept(ApiException exception) {
+    exception.maybeWhen(
+      orElse: () {},
+      unAuthorizedException: (String? message) =>
+          onUnAuthenticated(message ?? 'Un-Authenticated'),
+      sessionExpiredException: (String? message) =>
+          onSessionExpired(message ?? 'Session Expired'),
+      forbiddenException: (String? message) =>
+          onForbidden(message ?? 'Forbidden'),
+    );
+  }
 
   @override
   void onForbidden(String message) {

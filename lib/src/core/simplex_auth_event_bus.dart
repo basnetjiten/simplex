@@ -1,6 +1,5 @@
 /*
  * @Author: Jiten Basnet
- * @Company: EB Pearls
  * @Date: 13/12/2024
  */
 
@@ -41,6 +40,12 @@ class AuthEvent {
 /// - [AuthErrorType.unAuthenticated]: When user is not authenticated
 /// - [AuthErrorType.sessionExpired]: When user's session has expired
 /// - [AuthErrorType.forbidden]: When user doesn't have required permissions
+///
+/// The REST, GraphQL and Supabase remote sources publish these for every call
+/// that fails with a 401, a 403 or an expired session. When several calls fail
+/// together (an expired token usually fails every request in flight), the bus
+/// gets one event per call, so handle repeats safely: a Cubit that emits an
+/// equal state ignores it, or guard sign-out with a flag.
 ///
 /// The event bus should be disposed when no longer needed using [dispose()].
 class SimplexAuthEventBus {

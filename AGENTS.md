@@ -74,7 +74,11 @@ Future<void> refreshToken() => _lock.synchronized(() async {
 If a session expires or is invalidated server-side, the app reacts in two ways:
 
 1.  **During Refresh**: If `refreshToken()` fails with a fatal error (e.g., refresh token also expired), it throws an `ApiException`.
-2.  **During Normal Request**: If a request returns a 401 (Unauthorized) or 403 (Forbidden), the `SimplexAuthEventBus` receives a signal.
+2.  **During Normal Request**: If a REST, GraphQL or Supabase call fails with a 401 (Unauthorized), a 403 (Forbidden) or a session-expired error, the remote source publishes it on the `SimplexAuthEventBus` and still throws the `ApiException`.
+
+The Dio `AuthInterceptor` only refreshes and retries. When the refresh fails it passes the error on (or rejects with `ApiException.sessionExpiredException` as the `DioException.error`) and does not publish an event itself, so each failed call produces exactly one event.
+
+Calls where a 401/403 is an expected answer, such as sign-in with a wrong password, pass `notifyAuthErrors: false` to `executeRestApiCall`, `executeGraphqlApiCall` or `executeSupabaseCall`.
 
 ### `AppAuthErrorCubit` & Global Logout
 The `AppAuthErrorCubit` listens to the event bus and updates its state. The `app.dart` listener then handles navigation:
@@ -140,7 +144,7 @@ The application uses a generic `PagingCubit<K, T>` to handle offset or cursor-ba
 // 1. Initialize Cubit directly (Recommended for simple lists)
 final pagingCubit = PagingCubit<int, MyItemModel>(
   initialKey: 1,
-  cacheKey: 'MyUniqueList', // Required for unique caching
+  cacheKey: 'MyUniqueList', // Optional; defaults to the cubit type. Set it when two lists share a type.
   useCache: true,
   fetchFn: (int pageKey, String? searchKeyword) async {
     // 2. Fetch from repository
@@ -152,9 +156,10 @@ final pagingCubit = PagingCubit<int, MyItemModel>(
 );
 
 // 4. Trigger fetching/actions
+// With useCache, the cached first page shows at once and this call reloads it.
 await pagingCubit.fetchNext();
-// Clear and reset to initialKey (can be silent: true for background refresh)
-await pagingCubit.refresh(); 
+// Clear and reload from initialKey
+await pagingCubit.refresh();
 // Re-fetch using a new query criteria
 await pagingCubit.changeSearch('new query');
 ```
@@ -166,4 +171,4 @@ The cubit also allows for local state mutation directly without needing network 
 - `pagingCubit.deleteItem(id: '123', getId: (i) => i.id)`
 
 > [!TIP]
-> Use **Subclassing** only when you need to add custom methods (e.g. `upvote()`). For simple lists, **Direct Instantiation** with a `cacheIdentifier` is preferred to reduce boilerplate.
+> Use **Subclassing** only when you need to add custom methods (e.g. `upvote()`). For simple lists, **Direct Instantiation** with a `cacheKey` is preferred to reduce boilerplate.
