@@ -18,10 +18,12 @@ import '../errors/app_error.dart';
 extension AppErrorExtension on AppError {
   T mapErrorMessage<T>(T Function(String error) onFailure) {
     return when(
-      serverError: (message) => onFailure(message),
+      serverError: (String message, String? code) => onFailure(message),
       validationError: (message) => onFailure(message),
-      unAuthorized: () => onFailure('Unauthorized access.'),
-      unAuthenticated: () => onFailure('Unauthenticated access.'),
+      unAuthorized: (String? message, String? code) =>
+          onFailure(message ?? 'Unauthorized access.'),
+      unAuthenticated: (String? message, String? code) =>
+          onFailure(message ?? 'Unauthenticated access.'),
       noInternet: () => onFailure('No internet connection.'),
       timeOut: (message) => onFailure(message),
       unSupportedPlatform: (message) => onFailure(message),

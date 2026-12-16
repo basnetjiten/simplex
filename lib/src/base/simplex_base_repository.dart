@@ -50,9 +50,13 @@ import '../typedefs/typedefs.dart';
 /// The following [ApiException] types are automatically converted to [AppError]:
 /// - `serverException` → `AppError.serverError`
 /// - `network` → `AppError.noInternet`
-/// - `unAuthorizedException` → `AppError.unAuthorized`
-/// - `forbiddenException` → `AppError.unAuthorized`
-/// - `sessionExpiredException` → `AppError.unAuthorized`
+/// - `unAuthorizedException` (401) → `AppError.unAuthenticated`
+/// - `sessionExpiredException` → `AppError.unAuthenticated`
+/// - `forbiddenException` (403) → `AppError.unAuthorized`
+/// - `timeOut` → `AppError.timeOut`
+///
+/// The server's message and error code are kept, so `error.code` on the
+/// [AppError] is the code the backend sent.
 ///
 /// Anything else thrown by `call` or `onSuccess` (an `Exception`, or an
 /// `Error` such as a `TypeError` from a bad cast while mapping) is logged and
@@ -112,13 +116,16 @@ class SimplexBaseRepository {
 
   AppError _handleAPIException(ApiException e) {
     return e.when(
-      serverException: (String message) =>
-          AppError.serverError(message: message),
+      serverException: (String message, String? code) =>
+          AppError.serverError(message: message, code: code),
       network: () => const AppError.noInternet(),
-      unAuthorizedException: (String? message) => AppError.unAuthorized(),
-      forbiddenException: (String? message) => AppError.unAuthorized(),
-      sessionExpiredException: (String? message) => AppError.unAuthorized(),
-      timeOut: (message) => AppError.timeOut(message: message),
+      unAuthorizedException: (String? message, String? code) =>
+          AppError.unAuthenticated(message: message, code: code),
+      forbiddenException: (String? message, String? code) =>
+          AppError.unAuthorized(message: message, code: code),
+      sessionExpiredException: (String? message) =>
+          AppError.unAuthenticated(message: message),
+      timeOut: (String message) => AppError.timeOut(message: message),
     );
   }
 }
