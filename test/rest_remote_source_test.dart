@@ -95,7 +95,10 @@ void main() {
 
     test('nested error object', () async {
       final String body = _json(<String, Object>{'error': <String, String>{'code': 'ALREADY_CLAIMED', 'message': 'Already claimed'}});
-      await expectLater(_source(_StubAdapter(status: 409, body: body)).getName(), _server('Already claimed'));
+      await expectLater(
+        _source(_StubAdapter(status: 409, body: body)).getName(),
+        throwsA(const ApiException.serverException(message: 'Already claimed', code: 'ALREADY_CLAIMED')),
+      );
     });
 
     test('RFC 7807 problem details', () async {

@@ -8,10 +8,15 @@ import 'package:dio/dio.dart';
 import 'package:ferry/ferry.dart';
 import '../errors/api_exception.dart';
 import '../logging/logger.dart';
+import 'rest_api_exception_extension.dart';
 
 extension GraphqlApiExceptionXGraphQl<TData, TVars>
     on OperationResponse<TData, TVars> {
   /// Convert GraphQl errors in OperationResponse to ApiException
+  ///
+  /// The backend error code is read from the first error's
+  /// `extensions.response` (a NestJS-style HTTP error body), then from
+  /// `extensions.code` (the Apollo convention).
   ApiException toGraphqlApiException({bool forceLogout = false}) {
     try {
       if (linkException?.originalException is DioException &&
@@ -20,8 +25,10 @@ extension GraphqlApiExceptionXGraphQl<TData, TVars>
         return const ApiException.network();
       }
 
-      final Map<String, dynamic>? graphqlResponse =
-          graphqlErrors?.first.extensions?['response'];
+      final Map<String, dynamic>? extensions = graphqlErrors?.first.extensions;
+      final Map<String, dynamic>? graphqlResponse = extensions?['response'];
+      final String? code =
+          restErrorCode(graphqlResponse) ?? restErrorCode(extensions);
 
       if (graphqlResponse != null) {
         final String message = _extractMessage(graphqlResponse);
@@ -30,16 +37,16 @@ extension GraphqlApiExceptionXGraphQl<TData, TVars>
         if (forceLogout) {
           return ApiException.sessionExpiredException(message: message);
         } else if (statusCode == 401) {
-          return ApiException.unAuthorizedException(message: message);
+          return ApiException.unAuthorizedException(message: message, code: code);
         } else if (statusCode == 403) {
-          return ApiException.forbiddenException(message: message);
+          return ApiException.forbiddenException(message: message, code: code);
         }
 
         // we are interested for first error only
         final String errorMessage = graphqlErrors!.first.message;
-        return ApiException.serverException(message: errorMessage);
+        return ApiException.serverException(message: errorMessage, code: code);
       } else {
-        return ApiException.serverException(message: 'Server Error');
+        return ApiException.serverException(message: 'Server Error', code: code);
       }
     } catch (_) {
       SimplexAppLogger.logDebug(

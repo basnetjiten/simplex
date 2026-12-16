@@ -11,7 +11,14 @@ class AuthEvent {
   final AuthErrorType type;
   final String message;
 
-  AuthEvent(this.type, this.message);
+  /// The backend's machine-readable error code (for example
+  /// `ACCOUNT_SUSPENDED`), or `null` when the server sent none.
+  ///
+  /// Use it to tell a lost session or a blocked account (sign out) from a 403
+  /// that a feature handles itself (for example `KYC_REQUIRED`).
+  final String? code;
+
+  AuthEvent(this.type, this.message, {this.code});
 }
 
 /// A singleton event bus for handling authentication-related events throughout the application.

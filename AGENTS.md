@@ -80,6 +80,11 @@ The Dio `AuthInterceptor` only refreshes and retries. When the refresh fails it 
 
 Calls where a 401/403 is an expected answer, such as sign-in with a wrong password, pass `notifyAuthErrors: false` to `executeRestApiCall`, `executeGraphqlApiCall` or `executeSupabaseCall`.
 
+`AuthEvent.code` is the backend error code. The listener signs out on a 401, and on a 403 only for codes that mean the account is blocked. Other 403s, such as `KYC_REQUIRED`, are handled by the feature that made the call.
+
+### Error codes
+`ApiException` and `AppError` keep the backend's machine-readable code; read it with `error.code`. A cubit that needs a different state per code uses `handleAPICall(onError: (AppError error) => ...)` and switches on `error.code`, never on the message text.
+
 ### `AppAuthErrorCubit` & Global Logout
 The `AppAuthErrorCubit` listens to the event bus and updates its state. The `app.dart` listener then handles navigation:
 

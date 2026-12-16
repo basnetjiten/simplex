@@ -179,7 +179,7 @@ void main() {
             () async => throw const PostgrestException(message: 'RLS denied', code: '403'),
             notifyAuthErrors: false,
           ),
-          throwsA(const ApiException.forbiddenException(message: 'RLS denied')),
+          throwsA(const ApiException.forbiddenException(message: 'RLS denied', code: '403')),
         );
       });
       expect(events, isEmpty);
