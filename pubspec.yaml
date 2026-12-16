@@ -1,6 +1,6 @@
 name: simplex
 description: "Wrapper around TextFormField, Bloc and CachedNetworkImage and SVG images"
-version: 0.0.8
+version: 0.0.9
 homepage: https://github.com/basnetjiten/simple_form_field
 
 environment:
@@ -36,6 +36,7 @@ dependencies:
   #UI/UX
   flutter_svg: ^2.2.4
   cached_network_image: 3.4.1
+  flutter_cache_manager: ^3.4.1
   shimmer: 3.0.0
 
   #networks
@@ -56,6 +57,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  gql_exec: any # GraphQLError in tests; already resolved through ferry
 
   #generators
   build_runner: ^2.7.1

@@ -5,8 +5,17 @@
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart'
+    show BaseCacheManager;
 import 'package:shimmer/shimmer.dart';
 
+/// A [CachedNetworkImage] with a shimmer while loading and a small error icon
+/// when the image can't be loaded.
+///
+/// - [placeholderWidget] replaces the loading shimmer with a fixed widget.
+/// - [loadingIndicatorWidget] replaces the shimmer but keeps the padding.
+/// - [cacheManager] overrides the default cache (for example a custom
+///   `CacheManager` config, or a fake one in tests).
 class SimplexCachedNetworkImage extends StatelessWidget {
   const SimplexCachedNetworkImage({
     required this.imageUrl,
@@ -25,7 +34,12 @@ class SimplexCachedNetworkImage extends StatelessWidget {
     this.shimmerRadius,
     this.memCacheHeight,
     this.memCacheWidth,
+    this.cacheManager,
   });
+
+  /// The cache used to load and store the image. Defaults to the package's
+  /// shared cache.
+  final BaseCacheManager? cacheManager;
 
   final int? memCacheHeight;
 
@@ -67,34 +81,31 @@ class SimplexCachedNetworkImage extends StatelessWidget {
     height: height,
     fit: fit,
     imageBuilder: imageBuilder,
-    progressIndicatorBuilder: (_, _, _) => Padding(
-      padding: const EdgeInsets.all(2),
-      child:
-          loadingIndicatorWidget ??
-          Shimmer.fromColors(
-            baseColor: Colors.grey[300]!,
-            highlightColor: Colors.grey[100]!,
-            child: Container(
-              height: shimmerHeight ?? 24,
-              width: shimmerWidth ?? 24,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.all(
-                  Radius.circular(shimmerRadius ?? 2),
+    cacheManager: cacheManager,
+    placeholder: placeholderWidget == null
+        ? null
+        : (_, _) => placeholderWidget!,
+    progressIndicatorBuilder: placeholderWidget != null
+        ? null
+        : (_, _, _) => Padding(
+            padding: const EdgeInsets.all(2),
+            child:
+                loadingIndicatorWidget ??
+                Shimmer.fromColors(
+                  baseColor: Colors.grey[300]!,
+                  highlightColor: Colors.grey[100]!,
+                  child: Container(
+                    height: shimmerHeight ?? 24,
+                    width: shimmerWidth ?? 24,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.all(
+                        Radius.circular(shimmerRadius ?? 2),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
           ),
-    ),
-    // placeholder: (_, __) =>
-    //     placeholderWidget ??
-    //     Center(
-    //       child: SizedBox(
-    //         width: width,
-    //         height: height,
-    //         child: const CircularProgressIndicator(strokeWidth: 2),
-    //       ),
-    //     ),
     errorWidget: (_, _, Object error) =>
         errorWidget ??
         const Center(

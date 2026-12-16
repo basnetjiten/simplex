@@ -134,14 +134,14 @@ return timeOut(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String message)?  serverException,TResult Function()?  network,TResult Function( String? message)?  unAuthorizedException,TResult Function( String? message)?  sessionExpiredException,TResult Function( String? message)?  forbiddenException,TResult Function( String message)?  timeOut,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String message,  String? code)?  serverException,TResult Function()?  network,TResult Function( String? message,  String? code)?  unAuthorizedException,TResult Function( String? message)?  sessionExpiredException,TResult Function( String? message,  String? code)?  forbiddenException,TResult Function( String message)?  timeOut,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ServerException() when serverException != null:
-return serverException(_that.message);case _Network() when network != null:
+return serverException(_that.message,_that.code);case _Network() when network != null:
 return network();case _UnAuthorizedException() when unAuthorizedException != null:
-return unAuthorizedException(_that.message);case _SessionExpiredException() when sessionExpiredException != null:
+return unAuthorizedException(_that.message,_that.code);case _SessionExpiredException() when sessionExpiredException != null:
 return sessionExpiredException(_that.message);case _ForbiddenException() when forbiddenException != null:
-return forbiddenException(_that.message);case _TimeOutException() when timeOut != null:
+return forbiddenException(_that.message,_that.code);case _TimeOutException() when timeOut != null:
 return timeOut(_that.message);case _:
   return orElse();
 
@@ -160,14 +160,14 @@ return timeOut(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String message)  serverException,required TResult Function()  network,required TResult Function( String? message)  unAuthorizedException,required TResult Function( String? message)  sessionExpiredException,required TResult Function( String? message)  forbiddenException,required TResult Function( String message)  timeOut,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String message,  String? code)  serverException,required TResult Function()  network,required TResult Function( String? message,  String? code)  unAuthorizedException,required TResult Function( String? message)  sessionExpiredException,required TResult Function( String? message,  String? code)  forbiddenException,required TResult Function( String message)  timeOut,}) {final _that = this;
 switch (_that) {
 case _ServerException():
-return serverException(_that.message);case _Network():
+return serverException(_that.message,_that.code);case _Network():
 return network();case _UnAuthorizedException():
-return unAuthorizedException(_that.message);case _SessionExpiredException():
+return unAuthorizedException(_that.message,_that.code);case _SessionExpiredException():
 return sessionExpiredException(_that.message);case _ForbiddenException():
-return forbiddenException(_that.message);case _TimeOutException():
+return forbiddenException(_that.message,_that.code);case _TimeOutException():
 return timeOut(_that.message);case _:
   throw StateError('Unexpected subclass');
 
@@ -185,14 +185,14 @@ return timeOut(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String message)?  serverException,TResult? Function()?  network,TResult? Function( String? message)?  unAuthorizedException,TResult? Function( String? message)?  sessionExpiredException,TResult? Function( String? message)?  forbiddenException,TResult? Function( String message)?  timeOut,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String message,  String? code)?  serverException,TResult? Function()?  network,TResult? Function( String? message,  String? code)?  unAuthorizedException,TResult? Function( String? message)?  sessionExpiredException,TResult? Function( String? message,  String? code)?  forbiddenException,TResult? Function( String message)?  timeOut,}) {final _that = this;
 switch (_that) {
 case _ServerException() when serverException != null:
-return serverException(_that.message);case _Network() when network != null:
+return serverException(_that.message,_that.code);case _Network() when network != null:
 return network();case _UnAuthorizedException() when unAuthorizedException != null:
-return unAuthorizedException(_that.message);case _SessionExpiredException() when sessionExpiredException != null:
+return unAuthorizedException(_that.message,_that.code);case _SessionExpiredException() when sessionExpiredException != null:
 return sessionExpiredException(_that.message);case _ForbiddenException() when forbiddenException != null:
-return forbiddenException(_that.message);case _TimeOutException() when timeOut != null:
+return forbiddenException(_that.message,_that.code);case _TimeOutException() when timeOut != null:
 return timeOut(_that.message);case _:
   return null;
 
@@ -205,10 +205,11 @@ return timeOut(_that.message);case _:
 
 
 class _ServerException implements ApiException {
-  const _ServerException({required this.message});
+  const _ServerException({required this.message, this.code});
   
 
  final  String message;
+ final  String? code;
 
 /// Create a copy of ApiException
 /// with the given fields replaced by the non-null parameter values.
@@ -220,16 +221,16 @@ _$ServerExceptionCopyWith<_ServerException> get copyWith => __$ServerExceptionCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServerException&&(identical(other.message, message) || other.message == message));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServerException&&(identical(other.message, message) || other.message == message)&&(identical(other.code, code) || other.code == code));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode => Object.hash(runtimeType,message,code);
 
 @override
 String toString() {
-  return 'ApiException.serverException(message: $message)';
+  return 'ApiException.serverException(message: $message, code: $code)';
 }
 
 
@@ -240,7 +241,7 @@ abstract mixin class _$ServerExceptionCopyWith<$Res> implements $ApiExceptionCop
   factory _$ServerExceptionCopyWith(_ServerException value, $Res Function(_ServerException) _then) = __$ServerExceptionCopyWithImpl;
 @useResult
 $Res call({
- String message
+ String message, String? code
 });
 
 
@@ -257,10 +258,11 @@ class __$ServerExceptionCopyWithImpl<$Res>
 
 /// Create a copy of ApiException
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? message = null,Object? code = freezed,}) {
   return _then(_ServerException(
 message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String,
+as String,code: freezed == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -303,10 +305,11 @@ String toString() {
 
 
 class _UnAuthorizedException implements ApiException {
-  const _UnAuthorizedException({this.message});
+  const _UnAuthorizedException({this.message, this.code});
   
 
  final  String? message;
+ final  String? code;
 
 /// Create a copy of ApiException
 /// with the given fields replaced by the non-null parameter values.
@@ -318,16 +321,16 @@ _$UnAuthorizedExceptionCopyWith<_UnAuthorizedException> get copyWith => __$UnAut
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UnAuthorizedException&&(identical(other.message, message) || other.message == message));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UnAuthorizedException&&(identical(other.message, message) || other.message == message)&&(identical(other.code, code) || other.code == code));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode => Object.hash(runtimeType,message,code);
 
 @override
 String toString() {
-  return 'ApiException.unAuthorizedException(message: $message)';
+  return 'ApiException.unAuthorizedException(message: $message, code: $code)';
 }
 
 
@@ -338,7 +341,7 @@ abstract mixin class _$UnAuthorizedExceptionCopyWith<$Res> implements $ApiExcept
   factory _$UnAuthorizedExceptionCopyWith(_UnAuthorizedException value, $Res Function(_UnAuthorizedException) _then) = __$UnAuthorizedExceptionCopyWithImpl;
 @useResult
 $Res call({
- String? message
+ String? message, String? code
 });
 
 
@@ -355,9 +358,10 @@ class __$UnAuthorizedExceptionCopyWithImpl<$Res>
 
 /// Create a copy of ApiException
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? message = freezed,Object? code = freezed,}) {
   return _then(_UnAuthorizedException(
 message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,code: freezed == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -435,10 +439,11 @@ as String?,
 
 
 class _ForbiddenException implements ApiException {
-  const _ForbiddenException({this.message});
+  const _ForbiddenException({this.message, this.code});
   
 
  final  String? message;
+ final  String? code;
 
 /// Create a copy of ApiException
 /// with the given fields replaced by the non-null parameter values.
@@ -450,16 +455,16 @@ _$ForbiddenExceptionCopyWith<_ForbiddenException> get copyWith => __$ForbiddenEx
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ForbiddenException&&(identical(other.message, message) || other.message == message));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ForbiddenException&&(identical(other.message, message) || other.message == message)&&(identical(other.code, code) || other.code == code));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode => Object.hash(runtimeType,message,code);
 
 @override
 String toString() {
-  return 'ApiException.forbiddenException(message: $message)';
+  return 'ApiException.forbiddenException(message: $message, code: $code)';
 }
 
 
@@ -470,7 +475,7 @@ abstract mixin class _$ForbiddenExceptionCopyWith<$Res> implements $ApiException
   factory _$ForbiddenExceptionCopyWith(_ForbiddenException value, $Res Function(_ForbiddenException) _then) = __$ForbiddenExceptionCopyWithImpl;
 @useResult
 $Res call({
- String? message
+ String? message, String? code
 });
 
 
@@ -487,9 +492,10 @@ class __$ForbiddenExceptionCopyWithImpl<$Res>
 
 /// Create a copy of ApiException
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? message = freezed,Object? code = freezed,}) {
   return _then(_ForbiddenException(
 message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,code: freezed == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
