@@ -20,7 +20,7 @@ Developing Flutter applications often involves repetitive boilerplate for state 
 -   **Enhanced Pagination**: `PagingCubit` with support for infinite scrolling, debounced search, and **first-page caching**.
 -   **Advanced Form Handling**: `Field<T>` with multiple validator support and `SimplexFormField` for consistent UI.
 -   **Data Layer Abstraction**: Base classes for `RemoteSource` and `Repository` with automatic error conversion.
--   **Authentication Event Bus**: Centralized stream for handling global auth states (session expiry, etc.).
+-   **Authentication Event Bus**: One stream for 401, 403 and session-expired errors from REST, GraphQL and Supabase calls.
 -   **Caching & Logging**: Simple mixins for Cubit state caching and a standardized logging system.
 
 ---
@@ -31,7 +31,42 @@ Developing Flutter applications often involves repetitive boilerplate for state 
 Simplex provides a clean separation between raw API calls and domain logic.
 
 #### **Remote Source**
-Use `SimplexBaseRemoteSource` to execute GraphQL (via Ferry) or REST (via Dio) calls.
+Extend `SimplexRestRemoteSource` (Dio), `SimplexGraphqlRemoteSource` (Ferry) or `SimplexSupabaseRemoteSource`.
+
+```dart
+class UserRemoteSource extends SimplexRestRemoteSource {
+  UserRemoteSource(super.dio);
+
+  Future<User> getUser(String id) => executeRestApiCall(
+        request: (Dio dio) => dio.get('/users/$id'),
+        onResponse: (dynamic data) => User.fromJson(data as Map<String, dynamic>),
+      );
+
+  // A 401 here means "wrong password", not "session lost": don't sign the user out.
+  Future<Session> signIn(SignInDto body) => executeRestApiCall(
+        request: (Dio dio) => dio.post('/auth/sign-in', data: body.toJson()),
+        onResponse: (dynamic data) => Session.fromJson(data as Map<String, dynamic>),
+        notifyAuthErrors: false,
+      );
+}
+```
+
+REST calls:
+- Treat any 2xx as success (201 and 204 included).
+- Read the error message from `Message`, `message` (a string or a list), `error.message`, or RFC 7807 `detail`/`title`. A non-JSON error page falls back to a generic message.
+- Throw `ApiException` for everything, including parse errors inside `onResponse`.
+
+**Auth events.** A 401, a 403 or a session-expired error from any remote source is published on `SimplexAuthEventBus`, and the exception is still thrown. Listen once, app-wide:
+
+```dart
+SimplexAuthEventBus.instance.events.listen((AuthEvent event) {
+  // event.type: unAuthenticated (401), forbidden (403) or sessionExpired
+});
+```
+
+- Your Dio auth interceptor should refresh and retry. When the refresh fails, pass the error on, or reject with `DioException(requestOptions: options, error: ApiException.sessionExpiredException())`. Don't publish an event from the interceptor too.
+- Several requests that fail together each publish an event, so make sign-out safe to run twice.
+- Pass `notifyAuthErrors: false` (REST, GraphQL and Supabase) for calls where a 401/403 is an expected answer.
 
 #### **Repository**
 Use `SimplexBaseRepository` to wrap remote calls into an `EitherResponse`. It converts `ApiException` (data layer) into `AppError` (domain layer) automatically.
@@ -45,7 +80,8 @@ The refactored `PagingCubit` handles infinite scrolling with ease.
 ```dart
 final cubit = PagingCubit<int, User>(
   initialKey: 1,
-  useCache: true, // Enables first-page caching
+  useCache: true, // Shows the cached first page at once; the first fetchNext() reloads it
+  cacheKey: 'users', // Optional: needed when two lists share the same cubit type
   fetchFn: (page, search) async {
     final (items, nextKey) = await repository.getUsers(page: page, search: search);
     return (items, nextKey);
@@ -71,6 +107,12 @@ final emailField = Field<String>(value: '').validate([
 - **State Change**: `PagingState.pages` (List of Lists) is now `PagingState.items` (Flat List).
 - **Key Change**: `PagingState.keys` is replaced by `initialKey` and `nextKey`.
 - **Method Change**: `prependItem`, `appendItem`, `deleteItem`, and `updateItem` now operate on the flat `items` list.
+
+### Error Pipeline
+- **REST auth events**: 401/403 REST responses are now published on `SimplexAuthEventBus`, as GraphQL and Supabase already were. If your Dio auth interceptor publishes its own event after a failed refresh, remove that call, and pass `notifyAuthErrors: false` to sign-in style calls.
+- **REST status**: any 2xx is a success. Before, anything but 200 threw.
+- **No stuck loading**: a non-`AppError` thrown inside `handleAPICall` (or inside `onSuccess`) now emits `onFailure`. An `AppError` with no `onInvalid` also falls back to `onFailure`.
+- **Connection errors**: map to `ApiException.network()` instead of a timeout.
 
 ---
 

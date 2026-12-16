@@ -1,6 +1,6 @@
 name: simplex
 description: "Wrapper around TextFormField, Bloc and CachedNetworkImage and SVG images"
-version: 0.0.7
+version: 0.0.8
 homepage: https://github.com/basnetjiten/simple_form_field
 
 environment:

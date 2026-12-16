@@ -1,6 +1,5 @@
 /*
  * @Author: Jiten Basnet
- * @Company: EB Pearls
  * @Date: 13/12/2024
  */
 
@@ -9,6 +8,7 @@ import 'dart:async';
 import 'package:fpdart/fpdart.dart';
 import '../errors/api_exception.dart';
 import '../errors/app_error.dart';
+import '../logging/logger.dart';
 import '../typedefs/typedefs.dart';
 
 /// A base repository class that provides standardized error handling and response processing
@@ -54,7 +54,11 @@ import '../typedefs/typedefs.dart';
 /// - `forbiddenException` → `AppError.unAuthorized`
 /// - `sessionExpiredException` → `AppError.unAuthorized`
 ///
-/// Any other exceptions are caught and converted to a generic server error.
+/// Anything else thrown by `call` or `onSuccess` (an `Exception`, or an
+/// `Error` such as a `TypeError` from a bad cast while mapping) is logged and
+/// converted to `AppError.serverError`, so an [EitherResponse] never throws.
+/// An [AppError] thrown on purpose is not converted: it is rethrown, so
+/// `handleAPICall` can route it to `onInvalid`.
 ///
 /// ## Type Parameters
 /// - `R`: The response type from the server/API
@@ -97,8 +101,12 @@ class SimplexBaseRepository {
       final appError = _handleAPIException(e);
 
       return left(appError);
-    } on Exception {
-      return left(AppError.serverError(message: 'Server Error'));
+    } on AppError {
+      // Thrown on purpose (e.g. AppError.validationError): handleAPICall routes it to onInvalid.
+      rethrow;
+    } catch (e, stackTrace) {
+      SimplexAppLogger.logAppError(e, stackTrace);
+      return left(const AppError.serverError(message: 'Server Error'));
     }
   }
 

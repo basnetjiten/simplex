@@ -1,6 +1,5 @@
 /*
  * @Author: Jiten Basnet
- * @Company: EB Pearls
  * @Date: 27/03/2026
  */
 
@@ -35,6 +34,11 @@ import 'paging_state.dart';
 /// Pass `useCache: true` to hydrate the first page from cache on startup.
 /// Only the first page is cached — subsequent pages are always fetched live.
 /// The cache is skipped entirely when a search query is active.
+/// The cached page is shown immediately; the first [fetchNext] then reloads
+/// the first page and replaces it.
+///
+/// The cache key defaults to the cubit's runtime type, which two lists with
+/// the same `K` and `T` share. Pass a `cacheKey` to keep them apart.
 class PagingCubit<K, T> extends SimplexCubit<PagingState<K, T>>
     with CubitCacheMixin {
   /// Creates a [PagingCubit].
@@ -42,14 +46,26 @@ class PagingCubit<K, T> extends SimplexCubit<PagingState<K, T>>
     required this.fetchFn,
     required K initialKey,
     this.useCache = false,
-  }) : super(PagingState<K, T>(initialKey: initialKey)) {
+    String? cacheKey,
+  }) : _cacheKey = cacheKey,
+       super(PagingState<K, T>(initialKey: initialKey)) {
     if (useCache) {
       final List<T>? cachedItems = readFromCache<List<T>>();
       if (cachedItems != null) {
+        _showsCachedPage = true;
         emit(state.copyWith(items: cachedItems));
       }
     }
   }
+
+  final String? _cacheKey;
+
+  /// True while the items on screen came from the cache and the first page
+  /// hasn't been fetched yet.
+  bool _showsCachedPage = false;
+
+  @override
+  String get cacheKey => _cacheKey ?? super.cacheKey;
 
   /// The function used to fetch a page of data.
   final PagingFetchFn<K, T> fetchFn;
@@ -69,19 +85,22 @@ class PagingCubit<K, T> extends SimplexCubit<PagingState<K, T>>
 
   /// Loads the next page of data.
   ///
-  /// - On the very first call, this loads from [initialKey].
-  /// - Subsequent calls use the [nextKey] from the previous fetch.
+  /// - On the very first call, this loads from [PagingState.initialKey].
+  ///   That includes the first call after the list was hydrated from the
+  ///   cache: the cached page is replaced by the fresh one.
+  /// - Subsequent calls use the [PagingState.nextKey] from the previous fetch.
   /// - No-ops if a fetch is already in progress or there are no more pages.
   Future<void> fetchNext() async {
     if (state.isLoading || !state.hasNextPage) return;
 
-    final K? key = isFirstLoad ? state.initialKey : state.nextKey;
+    final bool loadFirstPage = isFirstLoad || _showsCachedPage;
+    final K? key = loadFirstPage ? state.initialKey : state.nextKey;
     if (key == null) return;
 
-    await _fetch(key: key, isRefresh: isFirstLoad);
+    await _fetch(key: key, isRefresh: loadFirstPage);
   }
 
-  /// Resets pagination and reloads from the [initialKey].
+  /// Resets pagination and reloads from the [PagingState.initialKey].
   Future<void> refresh() async {
     final K? initialKey = state.initialKey;
     if (initialKey == null) return;
@@ -91,6 +110,7 @@ class PagingCubit<K, T> extends SimplexCubit<PagingState<K, T>>
   /// Updates the search query, resets pagination, and fetches the first page.
   Future<void> changeSearch(String? newSearch) async {
     _cancelCurrent();
+    _showsCachedPage = false;
     emit(PagingState<K, T>(initialKey: state.initialKey, search: newSearch));
     await fetchNext();
   }
@@ -166,6 +186,7 @@ class PagingCubit<K, T> extends SimplexCubit<PagingState<K, T>>
       }
 
       final List<T> items = isRefresh ? result : [...state.items, ...result];
+      _showsCachedPage = false;
 
       emit(
         state.copyWith(

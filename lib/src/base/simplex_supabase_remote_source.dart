@@ -1,6 +1,5 @@
 /*
  * @Author: Jiten Basnet
- * @Company: EB Pearls
  * @Date: 06/06/2026
  */
 
@@ -22,30 +21,30 @@ class SimplexSupabaseRemoteSource {
   SimplexSupabaseRemoteSource(this.supabaseClient);
 
   /// Executes a Supabase operation, automatically converting any exception to
-  /// [ApiException] and triggering global authentication intercepts if unauthorized.
-  Future<T> executeSupabaseCall<T>(Future<T> Function() call) async {
+  /// [ApiException].
+  ///
+  /// Auth errors are published on the `SimplexAuthEventBus` through
+  /// [AuthErrorInterceptor] unless [notifyAuthErrors] is `false`, for a call
+  /// where a 401/403 is an expected answer (such as sign-in with a wrong
+  /// password). The exception is thrown either way.
+  Future<T> executeSupabaseCall<T>(
+    Future<T> Function() call, {
+    bool notifyAuthErrors = true,
+  }) async {
     try {
       return await call();
     } on ApiException catch (e) {
-      _interceptAuthError(e);
+      if (notifyAuthErrors) {
+        _authErrorInterceptor.intercept(e);
+      }
       rethrow;
     } catch (e, stackTrace) {
       SimplexAppLogger.logAppError(e, stackTrace);
-      final mappedException = e.toSupabaseApiException();
-      _interceptAuthError(mappedException);
+      final ApiException mappedException = e.toSupabaseApiException();
+      if (notifyAuthErrors) {
+        _authErrorInterceptor.intercept(mappedException);
+      }
       throw mappedException;
     }
-  }
-
-  void _interceptAuthError(ApiException e) {
-    e.maybeWhen(
-      orElse: () {},
-      unAuthorizedException: (String? message) =>
-          _authErrorInterceptor.onUnAuthenticated(message ?? 'Un-Authenticated'),
-      sessionExpiredException: (String? message) =>
-          _authErrorInterceptor.onSessionExpired(message ?? 'Session Expired'),
-      forbiddenException: (String? message) =>
-          _authErrorInterceptor.onForbidden(message ?? 'Forbidden'),
-    );
   }
 }

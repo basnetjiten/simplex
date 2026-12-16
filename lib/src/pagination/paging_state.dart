@@ -1,6 +1,5 @@
 /*
  * @Author: Jiten Basnet
- * @Company: EB Pearls
  * @Date: 13/12/2024
  */
 
@@ -10,7 +9,7 @@ import 'paging_cancel_token.dart';
 
 part 'paging_state.freezed.dart';
 
-/// Immutable state for [PagingCubit].
+/// Immutable state for `PagingCubit`.
 ///
 /// - [items]       — the accumulated list of all loaded items.
 /// - [initialKey]  — the key used to load the very first page; also used when refreshing.
