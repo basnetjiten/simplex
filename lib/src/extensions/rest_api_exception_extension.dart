@@ -1,6 +1,5 @@
 /*
  * @Author: Jiten Basnet
- * @Company: EB Pearls
  * @Date: 13/12/2024
  */
 
