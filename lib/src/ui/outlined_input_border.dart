@@ -30,7 +30,7 @@ class OutlinedInputBorder extends InputBorder {
   ///    drawn.
   const OutlinedInputBorder({
     super.borderSide = const BorderSide(),
-    this.borderRadius = const BorderRadius.all(Radius.circular(4.0)),
+    this.borderRadius = const BorderRadius.all(Radius.circular(4)),
   });
 
   /// The radii of the border's rounded rectangle corners.

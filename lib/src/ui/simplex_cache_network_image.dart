@@ -67,8 +67,8 @@ class SimplexCachedNetworkImage extends StatelessWidget {
     height: height,
     fit: fit,
     imageBuilder: imageBuilder,
-    progressIndicatorBuilder: (_, __, ___) => Padding(
-      padding: const EdgeInsets.all(2.0),
+    progressIndicatorBuilder: (_, _, _) => Padding(
+      padding: const EdgeInsets.all(2),
       child:
           loadingIndicatorWidget ??
           Shimmer.fromColors(
@@ -95,7 +95,7 @@ class SimplexCachedNetworkImage extends StatelessWidget {
     //         child: const CircularProgressIndicator(strokeWidth: 2),
     //       ),
     //     ),
-    errorWidget: (_, __, Object error) =>
+    errorWidget: (_, _, Object error) =>
         errorWidget ??
         const Center(
           child: SizedBox(
