@@ -51,8 +51,9 @@ import '../logging/logger.dart';
 
 ///
 /// ## Error Handling
-/// - Converts GraphQL errors to [ApiException] with appropriate types
-/// - Automatically handles authentication errors through [AuthErrorInterceptor]
+/// - Converts GraphQL and REST errors to [ApiException] with appropriate types
+/// - Publishes authentication errors (401, 403, session expired) through
+///   [AuthErrorInterceptor]
 /// - Provides detailed error logging
 ///
 /// ## Logging
@@ -87,9 +88,12 @@ class SimplexBaseRemoteSource {
   /// Executes a GraphQL API call using the provided [operationRequest].
   ///
   /// - Throws an [ApiException] if the response contains errors or data is null.
+  /// - Auth errors are published on the `SimplexAuthEventBus` unless
+  ///   [notifyAuthErrors] is `false` (see [executeRestApiCall]).
   Future<TData> executeGraphqlApiCall<TData, TVars>(
-    OperationRequest<TData, TVars> operationRequest,
-  ) async {
+    OperationRequest<TData, TVars> operationRequest, {
+    bool notifyAuthErrors = true,
+  }) async {
     SimplexAppLogger.logInfo(
       info: '🚀 API Request: ${operationRequest.operation.operationName}',
     );
@@ -115,15 +119,9 @@ class SimplexBaseRemoteSource {
 
       throw ApiException.serverException(message: 'Server Error');
     } on ApiException catch (e) {
-      e.maybeWhen(
-        orElse: () {},
-        unAuthorizedException: (String? message) => _authErrorInterceptor
-            .onUnAuthenticated(message ?? 'Un-Authenticated'),
-        sessionExpiredException: (String? message) => _authErrorInterceptor
-            .onSessionExpired(message ?? 'Session Expired'),
-        forbiddenException: (String? message) =>
-            _authErrorInterceptor.onForbidden(message ?? 'Forbidden'),
-      );
+      if (notifyAuthErrors) {
+        _authErrorInterceptor.intercept(e);
+      }
       rethrow;
     } catch (e, stackTrace) {
       SimplexAppLogger.logAppError(e, stackTrace);
@@ -131,31 +129,85 @@ class SimplexBaseRemoteSource {
     }
   }
 
+  /// Executes a REST call and parses its body with [onResponse].
+  ///
+  /// - Any 2xx status is a success (200, 201 Created, 204 No Content, ...).
+  ///   An empty body is passed to [onResponse] as an empty map.
+  /// - A [DioException], or a non-2xx status let through by a custom
+  ///   `validateStatus`, is converted with [RestApiExceptionDioX.toRestApiException],
+  ///   which keeps the server's error message. When a Dio interceptor rejects
+  ///   with an [ApiException] as the `DioException.error`, that exception is
+  ///   thrown as is.
+  /// - Anything else thrown while building the request or inside [onResponse]
+  ///   (for example a parsing bug) is logged and rethrown as a generic
+  ///   [ApiException.serverException].
+  ///
+  /// ## Auth events
+  /// A 401, a 403 or a session-expired error is published on the
+  /// `SimplexAuthEventBus` through [AuthErrorInterceptor], the same as for
+  /// GraphQL and Supabase calls. The exception is thrown either way.
+  ///
+  /// - The app's Dio auth interceptor should refresh the token and retry. When
+  ///   the refresh fails it passes the error on, or rejects with
+  ///   `ApiException.sessionExpiredException`, and doesn't publish an event
+  ///   itself, so each failed call produces one event.
+  /// - Pass `notifyAuthErrors: false` when a 401/403 is an expected answer
+  ///   rather than a lost session, such as sign-in with a wrong password.
   Future<T> executeRestApiCall<T>({
     required Future<Response> Function(Dio dio) request,
     required T Function(dynamic data) onResponse,
+    bool notifyAuthErrors = true,
   }) async {
     assert(
       dioClient != null,
       'Dio Client is null. Ensure you initialized SimplexBaseRemoteSource with a Dio client.',
     );
     try {
-      final response = await request(dioClient!);
-      if (response.statusCode! == 200) {
-        return onResponse(response.data ?? {});
-      } else {
-        throw ApiException.serverException(
-          message: response.data['message'] ?? 'UnExpected Error Occurred!',
-        );
+      return await _runRestApiCall(request, onResponse);
+    } on ApiException catch (e) {
+      if (notifyAuthErrors) {
+        _authErrorInterceptor.intercept(e);
       }
-    } on DioException catch (e) {
-      throw e.toRestApiException();
-    } catch (e) {
-      throw const ApiException.serverException(
-        message: 'UnExpected Error Occurred!',
-      );
+      rethrow;
     }
   }
+
+  Future<T> _runRestApiCall<T>(
+    Future<Response> Function(Dio dio) request,
+    T Function(dynamic data) onResponse,
+  ) async {
+    final Response<dynamic> response;
+    try {
+      response = await request(dioClient!);
+    } on DioException catch (e) {
+      throw e.toRestApiException();
+    } on ApiException {
+      rethrow;
+    } catch (e, stackTrace) {
+      SimplexAppLogger.logAppError(e, stackTrace);
+      throw const ApiException.serverException(message: _unexpectedError);
+    }
+
+    final int status = response.statusCode ?? 0;
+    if (status < 200 || status >= 300) {
+      throw DioException.badResponse(
+        statusCode: status,
+        requestOptions: response.requestOptions,
+        response: response,
+      ).toRestApiException();
+    }
+
+    try {
+      return onResponse(response.data ?? <String, dynamic>{});
+    } on ApiException {
+      rethrow;
+    } catch (e, stackTrace) {
+      SimplexAppLogger.logAppError(e, stackTrace);
+      throw const ApiException.serverException(message: _unexpectedError);
+    }
+  }
+
+  static const String _unexpectedError = 'UnExpected Error Occurred!';
 }
 
 /// A specialized version of SimplexBaseRemoteSource for GraphQL only.

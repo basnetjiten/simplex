@@ -127,6 +127,9 @@ abstract class SimplexCubit<S> extends Cubit<S>
   }
 }
 
+/// Failure message emitted when a call fails with something other than an [AppError].
+const String _unexpectedErrorMessage = 'Server Error';
+
 mixin SimplexBaseMixin<S> on BlocBase<S> {
   /// Internal method to handle API calls and state emission
   Future<void> performAPICall<R>({
@@ -140,17 +143,23 @@ mixin SimplexBaseMixin<S> on BlocBase<S> {
 
     try {
       final response = await call;
+      if (isClosed) return;
 
       response.fold(
         (error) => _emitError(error, onFailure, emitState),
         (data) => emitState(onSuccess(data)),
       );
     } on AppError catch (error) {
-      if (!isClosed && onInvalid != null) {
-        _emitError(error, onInvalid, emitState);
+      if (!isClosed) {
+        _emitError(error, onInvalid ?? onFailure, emitState);
       }
-    } catch (error) {
-      log('SimplexBaseMixin Error: $error');
+    } catch (error, stackTrace) {
+      // A bug in the call or in onSuccess (e.g. a TypeError while mapping) must
+      // still end in a terminal state, or the UI stays in loading forever.
+      log('SimplexBaseMixin Error: $error', error: error, stackTrace: stackTrace);
+      if (!isClosed) {
+        emitState(onFailure(_unexpectedErrorMessage));
+      }
     }
   }
 
