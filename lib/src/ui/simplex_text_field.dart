@@ -3,6 +3,9 @@
  * @Date: 17/12/2026
  */
 
+/// @docImport 'simplex_form_field.dart';
+library;
+
 import 'dart:ui' show BoxHeightStyle, BoxWidthStyle;
 
 import 'package:material_ui/material_ui.dart';
@@ -11,7 +14,7 @@ import 'package:flutter/services.dart';
 
 import 'outlined_input_border.dart';
 
-/// Controls where a text field's label appears.
+/// Defines where a text field's label appears.
 ///
 /// [infieldTop] is the default style for [SimplexTextField].
 enum AppFieldLabelStyle {
@@ -326,7 +329,7 @@ class SimplexTextField extends StatelessWidget {
   /// Alias for [autofocus], matching `SimplexFormField`.
   final bool? autoFocus;
 
-  /// Unfocuses the field on an outside tap when [onTapOutside] is omitted.
+  /// Whether the field unfocuses when the user taps outside it.
   final bool onTapOutsideUnfocus;
 
   @override
@@ -445,11 +448,12 @@ class SimplexTextField extends StatelessWidget {
     return (PointerDownEvent _) {};
   }
 
-  Widget _passwordSuffixIcon() => IconButton(
+  Widget _passwordSuffixIcon(Widget? decorationSuffixIcon) => IconButton(
     onPressed: onSuffixPressed,
     iconSize: passwordIconSize,
     icon:
         suffixIcon ??
+        decorationSuffixIcon ??
         Icon(
           obscureText
               ? passwordObscureIcon ?? Icons.visibility_off
@@ -568,7 +572,7 @@ class SimplexTextField extends StatelessWidget {
       prefixStyle: source.prefixStyle,
       prefixIconColor: source.prefixIconColor,
       suffixIcon: _isPasswordField
-          ? _passwordSuffixIcon()
+          ? _passwordSuffixIcon(source.suffixIcon)
           : suffixIcon ?? source.suffixIcon,
       suffix: source.suffix,
       suffixText: source.suffixText,

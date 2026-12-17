@@ -341,6 +341,110 @@ void main() {
     });
   });
 
+  group('SimplexTextField', () {
+    testWidgets('defaults to IFTA with an unbroken outline', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(_app(const SimplexTextField(labelText: 'Name')));
+
+      final InputDecoration decoration = _decoration(tester);
+      expect(decoration.labelText, 'Name');
+      expect(decoration.floatingLabelBehavior, FloatingLabelBehavior.auto);
+      expect(decoration.border, isA<OutlinedInputBorder>());
+      expect((decoration.border! as OutlinedInputBorder).isOutline, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('supports OFTA, NTCH and HINT label styles', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          const SimplexTextField(
+            labelText: 'Name',
+            hintText: 'Enter your name',
+            labelStyle: AppFieldLabelStyle.externalTop,
+          ),
+        ),
+      );
+      InputDecoration decoration = _decoration(tester);
+      expect(find.text('Name'), findsOneWidget);
+      expect(decoration.labelText, isNull);
+      expect(decoration.hintText, 'Enter your name');
+      expect(decoration.floatingLabelBehavior, FloatingLabelBehavior.never);
+
+      await tester.pumpWidget(
+        _app(
+          const SimplexTextField(
+            labelText: 'Name',
+            labelStyle: AppFieldLabelStyle.notchedBorder,
+          ),
+        ),
+      );
+      decoration = _decoration(tester);
+      expect(decoration.labelText, 'Name');
+      expect(decoration.floatingLabelBehavior, FloatingLabelBehavior.auto);
+      expect(decoration.border, isA<OutlineInputBorder>());
+      expect((decoration.border! as OutlineInputBorder).gapPadding, 4);
+
+      await tester.pumpWidget(
+        _app(
+          const SimplexTextField(
+            labelText: 'Search',
+            labelStyle: AppFieldLabelStyle.hintOnly,
+          ),
+        ),
+      );
+      decoration = _decoration(tester);
+      expect(decoration.labelText, isNull);
+      expect(decoration.hintText, 'Search');
+      expect(decoration.floatingLabelBehavior, FloatingLabelBehavior.never);
+    });
+
+    testWidgets('forwards text changes and custom decoration options', (
+      WidgetTester tester,
+    ) async {
+      final List<String> changes = <String>[];
+      await tester.pumpWidget(
+        _app(
+          SimplexTextField(
+            onChanged: changes.add,
+            inputDecoration: const InputDecoration(
+              prefixText: '\$',
+              suffixIcon: Icon(Icons.search),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byIcon(Icons.search), findsOneWidget);
+      expect(_decoration(tester).prefixText, '\$');
+      await tester.enterText(find.byType(TextField), '42');
+      expect(changes, <String>['42']);
+    });
+
+    testWidgets('keeps an input decoration suffix in password fields', (
+      WidgetTester tester,
+    ) async {
+      int toggles = 0;
+      await tester.pumpWidget(
+        _app(
+          SimplexTextField(
+            keyboardType: TextInputType.visiblePassword,
+            obscureText: true,
+            onSuffixPressed: () => toggles++,
+            inputDecoration: const InputDecoration(suffixIcon: Icon(Icons.key)),
+          ),
+        ),
+      );
+
+      expect(find.byIcon(Icons.key), findsOneWidget);
+      await tester.tap(find.byType(IconButton));
+      expect(toggles, 1);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('SimplexSvgImage', () {
     test('applies a color filter only when asked', () {
       final SvgPicture tinted =
