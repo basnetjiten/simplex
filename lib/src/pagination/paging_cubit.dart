@@ -42,12 +42,15 @@ import 'paging_state.dart';
 class PagingCubit<K, T> extends SimplexCubit<PagingState<K, T>>
     with CubitCacheMixin {
   /// Creates a [PagingCubit].
+  // Keep the public `cacheKey` parameter and private backing-field name.
   PagingCubit({
     required this.fetchFn,
     required K initialKey,
     this.useCache = false,
     String? cacheKey,
-  }) : _cacheKey = cacheKey,
+  })
+    // ignore: prefer_initializing_formals
+    : _cacheKey = cacheKey,
        super(PagingState<K, T>(initialKey: initialKey)) {
     if (useCache) {
       final List<T>? cachedItems = readFromCache<List<T>>();

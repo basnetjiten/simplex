@@ -125,29 +125,23 @@ void main() {
       );
     });
 
-    test(
-      'a thrown AppError goes to onInvalid when given, else to the failure state',
-      () async {
-        final _Bloc bloc = _Bloc();
-        addTearDown(bloc.close);
-        const AppError invalid = AppError.validationError(message: 'Bad input');
-        expect(
-          await _settle(
-            bloc,
-            _Load(() => _throws(invalid), withOnInvalid: true),
-          ),
-          'invalid:Bad input',
-        );
-        expect(
-          await _settle(bloc, _Load(() => _throws(invalid))),
-          'failure:Bad input',
-        );
-        expect(
-          await _settle(bloc, _Load(() => _throws(invalid), withOnError: true)),
-          'error:null',
-        );
-      },
-    );
+    test('a thrown AppError goes to onInvalid when given, else to the failure state', () async {
+      final _Bloc bloc = _Bloc();
+      addTearDown(bloc.close);
+      const AppError invalid = AppError.validationError(message: 'Bad input');
+      expect(
+        await _settle(bloc, _Load(() => _throws(invalid), withOnInvalid: true)),
+        'invalid:Bad input',
+      );
+      expect(
+        await _settle(bloc, _Load(() => _throws(invalid))),
+        'failure:Bad input',
+      );
+      expect(
+        await _settle(bloc, _Load(() => _throws(invalid), withOnError: true)),
+        'error:null',
+      );
+    });
 
     test('an unexpected error ends in the failure state', () async {
       final _Bloc bloc = _Bloc();

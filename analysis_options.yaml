@@ -4,6 +4,7 @@ analyzer:
   exclude:
     - "**/*.freezed.dart"
     - "**/*.g.dart"
+    - build/**
   errors:
     invalid_annotation_target: ignore
 

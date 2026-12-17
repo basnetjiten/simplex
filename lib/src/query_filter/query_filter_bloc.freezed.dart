@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'query_filter_bloc.dart';
@@ -9,6 +9,7 @@ part of 'query_filter_bloc.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $QueryFilterEventCopyWith<QueryFilterEvent> get copyWith => _$QueryFilterEventCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryFilterEvent&&(identical(other.isSearch, isSearch) || other.isSearch == isSearch)&&(identical(other.query, query) || other.query == query)&&const DeepCollectionEquality().equals(other.filters, filters));
+  final _this = this as QueryFilterEvent;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryFilterEvent&&(identical(other.isSearch, _this.isSearch) || other.isSearch == _this.isSearch)&&(identical(other.query, _this.query) || other.query == _this.query)&&const DeepCollectionEquality().equals(other.filters, _this.filters));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isSearch,query,const DeepCollectionEquality().hash(filters));
+int get hashCode {
+  final _this = this as QueryFilterEvent;
+  return Object.hash(runtimeType,_this.isSearch,_this.query,const DeepCollectionEquality().hash(_this.filters));
+}
 
 @override
 String toString() {
-  return 'QueryFilterEvent(isSearch: $isSearch, query: $query, filters: $filters)';
+  final _this = this as QueryFilterEvent;
+  return 'QueryFilterEvent(isSearch: ${_this.isSearch}, query: ${_this.query}, filters: ${_this.filters})';
 }
 
 
@@ -63,7 +69,7 @@ class _$QueryFilterEventCopyWithImpl<$Res>
 /// Create a copy of QueryFilterEvent
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? isSearch = null,Object? query = freezed,Object? filters = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(QueryFilterEvent.searchQuery(
 isSearch: null == isSearch ? _self.isSearch : isSearch // ignore: cast_nullable_to_non_nullable
 as bool,query: freezed == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String?,filters: freezed == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
@@ -208,7 +214,7 @@ return searchQuery(_that.isSearch,_that.query,_that.filters);case _:
 
 
 class _QueryFilterEvent implements QueryFilterEvent {
-  const _QueryFilterEvent({this.isSearch = true, this.query, final  List<dynamic>? filters}): _filters = filters;
+  const _QueryFilterEvent({this.isSearch = true, this.query,  List<dynamic>? filters}): _filters = filters;
   
 
 @override@JsonKey() final  bool isSearch;
@@ -233,16 +239,18 @@ _$QueryFilterEventCopyWith<_QueryFilterEvent> get copyWith => __$QueryFilterEven
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _QueryFilterEvent&&(identical(other.isSearch, isSearch) || other.isSearch == isSearch)&&(identical(other.query, query) || other.query == query)&&const DeepCollectionEquality().equals(other._filters, _filters));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _QueryFilterEvent&&(identical(other.isSearch, isSearch) || other.isSearch == isSearch)&&(identical(other.query, query) || other.query == query)&&const DeepCollectionEquality().equals(other.filters, _filters));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isSearch,query,const DeepCollectionEquality().hash(_filters));
+int get hashCode {
+    return Object.hash(runtimeType,isSearch,query,const DeepCollectionEquality().hash(_filters));
+}
 
 @override
 String toString() {
-  return 'QueryFilterEvent.searchQuery(isSearch: $isSearch, query: $query, filters: $filters)';
+    return 'QueryFilterEvent.searchQuery(isSearch: $isSearch, query: $query, filters: $filters)';
 }
 
 
@@ -296,16 +304,21 @@ $QueryFilterStateCopyWith<QueryFilterState> get copyWith => _$QueryFilterStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryFilterState&&(identical(other.isSearch, isSearch) || other.isSearch == isSearch)&&(identical(other.query, query) || other.query == query)&&const DeepCollectionEquality().equals(other.filters, filters));
+  final _this = this as QueryFilterState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryFilterState&&(identical(other.isSearch, _this.isSearch) || other.isSearch == _this.isSearch)&&(identical(other.query, _this.query) || other.query == _this.query)&&const DeepCollectionEquality().equals(other.filters, _this.filters));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isSearch,query,const DeepCollectionEquality().hash(filters));
+int get hashCode {
+  final _this = this as QueryFilterState;
+  return Object.hash(runtimeType,_this.isSearch,_this.query,const DeepCollectionEquality().hash(_this.filters));
+}
 
 @override
 String toString() {
-  return 'QueryFilterState(isSearch: $isSearch, query: $query, filters: $filters)';
+  final _this = this as QueryFilterState;
+  return 'QueryFilterState(isSearch: ${_this.isSearch}, query: ${_this.query}, filters: ${_this.filters})';
 }
 
 
@@ -334,7 +347,7 @@ class _$QueryFilterStateCopyWithImpl<$Res>
 /// Create a copy of QueryFilterState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? isSearch = null,Object? query = freezed,Object? filters = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(QueryFilterState.query(
 isSearch: null == isSearch ? _self.isSearch : isSearch // ignore: cast_nullable_to_non_nullable
 as bool,query: freezed == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String?,filters: freezed == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
@@ -479,7 +492,7 @@ return query(_that.isSearch,_that.query,_that.filters);case _:
 
 
 class _QueryFilterState implements QueryFilterState {
-  const _QueryFilterState({this.isSearch = true, this.query, final  List<dynamic>? filters}): _filters = filters;
+  const _QueryFilterState({this.isSearch = true, this.query,  List<dynamic>? filters}): _filters = filters;
   
 
 @override@JsonKey() final  bool isSearch;
@@ -504,16 +517,18 @@ _$QueryFilterStateCopyWith<_QueryFilterState> get copyWith => __$QueryFilterStat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _QueryFilterState&&(identical(other.isSearch, isSearch) || other.isSearch == isSearch)&&(identical(other.query, query) || other.query == query)&&const DeepCollectionEquality().equals(other._filters, _filters));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _QueryFilterState&&(identical(other.isSearch, isSearch) || other.isSearch == isSearch)&&(identical(other.query, query) || other.query == query)&&const DeepCollectionEquality().equals(other.filters, _filters));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isSearch,query,const DeepCollectionEquality().hash(_filters));
+int get hashCode {
+    return Object.hash(runtimeType,isSearch,query,const DeepCollectionEquality().hash(_filters));
+}
 
 @override
 String toString() {
-  return 'QueryFilterState.query(isSearch: $isSearch, query: $query, filters: $filters)';
+    return 'QueryFilterState.query(isSearch: $isSearch, query: $query, filters: $filters)';
 }
 
 

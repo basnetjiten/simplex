@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'field.dart';
@@ -9,6 +9,7 @@ part of 'field.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -23,16 +24,21 @@ mixin _$Field<T> {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Field<T>&&const DeepCollectionEquality().equals(other.value, value)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.isValid, isValid) || other.isValid == isValid)&&(identical(other.obscureText, obscureText) || other.obscureText == obscureText));
+  final _this = this as Field<T>;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Field<T>&&const DeepCollectionEquality().equals(other.value, _this.value)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage)&&(identical(other.isValid, _this.isValid) || other.isValid == _this.isValid)&&(identical(other.obscureText, _this.obscureText) || other.obscureText == _this.obscureText));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(value),errorMessage,isValid,obscureText);
+int get hashCode {
+  final _this = this as Field<T>;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.value),_this.errorMessage,_this.isValid,_this.obscureText);
+}
 
 @override
 String toString() {
-  return 'Field<$T>(value: $value, errorMessage: $errorMessage, isValid: $isValid, obscureText: $obscureText)';
+  final _this = this as Field<T>;
+  return 'Field<$T>(value: ${_this.value}, errorMessage: ${_this.errorMessage}, isValid: ${_this.isValid}, obscureText: ${_this.obscureText})';
 }
 
 
@@ -191,16 +197,18 @@ Map<String, dynamic> toJson(Object? Function(T) toJsonT) {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Field<T>&&const DeepCollectionEquality().equals(other.value, value)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.isValid, isValid) || other.isValid == isValid)&&(identical(other.obscureText, obscureText) || other.obscureText == obscureText));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Field<T>&&const DeepCollectionEquality().equals(other.value, value)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.isValid, isValid) || other.isValid == isValid)&&(identical(other.obscureText, obscureText) || other.obscureText == obscureText));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(value),errorMessage,isValid,obscureText);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(value),errorMessage,isValid,obscureText);
+}
 
 @override
 String toString() {
-  return 'Field<$T>(value: $value, errorMessage: $errorMessage, isValid: $isValid, obscureText: $obscureText)';
+    return 'Field<$T>(value: $value, errorMessage: $errorMessage, isValid: $isValid, obscureText: $obscureText)';
 }
 
 

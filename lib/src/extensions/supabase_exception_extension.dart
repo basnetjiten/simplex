@@ -4,6 +4,7 @@
  */
 
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../errors/api_exception.dart';
 import 'rest_api_exception_extension.dart';
 

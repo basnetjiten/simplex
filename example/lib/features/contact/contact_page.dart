@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:simplex/simplex_forms.dart';
 import 'package:simplex/simplex_ui.dart';
@@ -60,9 +60,8 @@ class _ContactBody extends StatelessWidget {
                 // Header
                 Text(
                   'Get in Touch',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -208,9 +207,8 @@ class _SuccessCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             "We'll get back to you as soon as possible.",
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: Colors.green.shade700),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: Colors.green.shade700),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 20),
@@ -301,9 +299,8 @@ class _ValidationSummary extends StatelessWidget {
                     Flexible(
                       child: Text(
                         '— ${f.field.errorMessage}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colorScheme.error,
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: colorScheme.error),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),

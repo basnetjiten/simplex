@@ -186,40 +186,37 @@ void main() {
       },
     );
 
-    test(
-      'an interceptor rejecting with sessionExpiredException is thrown as is and published',
-      () async {
-        final Dio dio = Dio(BaseOptions(baseUrl: 'https://example.invalid'))
-          ..httpClientAdapter = _StubAdapter(200)
-          ..interceptors.add(
-            InterceptorsWrapper(
-              onRequest:
-                  (RequestOptions options, RequestInterceptorHandler handler) =>
-                      handler.reject(
-                        DioException(
-                          requestOptions: options,
-                          error: const ApiException.sessionExpiredException(
-                            message: 'Refresh failed',
-                          ),
+    test('an interceptor rejecting with sessionExpiredException is thrown as is and published', () async {
+      final Dio dio = Dio(BaseOptions(baseUrl: 'https://example.invalid'))
+        ..httpClientAdapter = _StubAdapter(200)
+        ..interceptors.add(
+          InterceptorsWrapper(
+            onRequest:
+                (RequestOptions options, RequestInterceptorHandler handler) =>
+                    handler.reject(
+                      DioException(
+                        requestOptions: options,
+                        error: const ApiException.sessionExpiredException(
+                          message: 'Refresh failed',
                         ),
                       ),
+                    ),
+          ),
+        );
+      final List<_Event> events = await _eventsDuring(() async {
+        await expectLater(
+          _RestSource(dio).get(),
+          throwsA(
+            const ApiException.sessionExpiredException(
+              message: 'Refresh failed',
             ),
-          );
-        final List<_Event> events = await _eventsDuring(() async {
-          await expectLater(
-            _RestSource(dio).get(),
-            throwsA(
-              const ApiException.sessionExpiredException(
-                message: 'Refresh failed',
-              ),
-            ),
-          );
-        });
-        expect(events, <_Event>[
-          (AuthErrorType.sessionExpired, 'Refresh failed'),
-        ]);
-      },
-    );
+          ),
+        );
+      });
+      expect(events, <_Event>[
+        (AuthErrorType.sessionExpired, 'Refresh failed'),
+      ]);
+    });
 
     test('an auth error thrown by the parser is published', () async {
       final List<_Event> events = await _eventsDuring(

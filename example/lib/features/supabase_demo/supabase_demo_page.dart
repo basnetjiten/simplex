@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:simplex/simplex_extensions.dart';
 import 'package:simplex/simplex_forms.dart';
@@ -254,9 +254,8 @@ class _SupabaseDemoViewState extends State<_SupabaseDemoView> {
               children: [
                 Text(
                   'Create New Todo',
-                  style: Theme.of(
-                    sheetContext,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  style: Theme.of(sheetContext).textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
                 SimplexFormField(

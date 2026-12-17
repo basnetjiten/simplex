@@ -26,9 +26,8 @@ void main() {
     });
 
     test('validate keeps the first failing message', () {
-      final Field<String> field = const Field<String>(
-        value: '',
-      ).validate(<String? Function(String)>[_required, _minLength]);
+      final Field<String> field = const Field<String>(value: '')
+          .validate(<String? Function(String)>[_required, _minLength]);
       expect(field.errorMessage, 'Required');
       expect(field.hasError, isTrue);
       expect(field.isValid, isFalse);
@@ -36,9 +35,8 @@ void main() {
     });
 
     test('validate runs the next validator when the first passes', () {
-      final Field<String> field = const Field<String>(
-        value: 'ab',
-      ).validate(<String? Function(String)>[_required, _minLength]);
+      final Field<String> field = const Field<String>(value: 'ab')
+          .validate(<String? Function(String)>[_required, _minLength]);
       expect(field.errorMessage, 'Too short');
     });
 
@@ -121,12 +119,10 @@ void main() {
 
   group('FormMixin', () {
     test('is valid only when every field is valid', () {
-      final Field<String> valid = const Field<String>(
-        value: 'a@b.c',
-      ).validate(<String? Function(String)>[_required]);
-      final Field<String> invalid = const Field<String>(
-        value: '',
-      ).validate(<String? Function(String)>[_required]);
+      final Field<String> valid = const Field<String>(value: 'a@b.c')
+          .validate(<String? Function(String)>[_required]);
+      final Field<String> invalid = const Field<String>(value: '')
+          .validate(<String? Function(String)>[_required]);
 
       expect(_LoginForm(valid, valid).isValid, isTrue);
       expect(_LoginForm(valid, valid).isNotValid, isFalse);

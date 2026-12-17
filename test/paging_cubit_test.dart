@@ -23,41 +23,38 @@ void main() {
     expect(cubit.state.items, <String>['plain-p1', 'plain-p2']);
   });
 
-  test(
-    'cache hit: the first fetchNext reloads the first page and replaces the cached items',
-    () async {
-      final List<int> calls = <int>[];
-      final PagingCubit<int, String> seed = PagingCubit<int, String>(
-        initialKey: 1,
-        fetchFn: _pages('old', calls),
-        useCache: true,
-        cacheKey: 'cache-hit',
-      );
-      await seed.fetchNext();
-      await seed.close();
+  test('cache hit: the first fetchNext reloads the first page and replaces the cached items', () async {
+    final List<int> calls = <int>[];
+    final PagingCubit<int, String> seed = PagingCubit<int, String>(
+      initialKey: 1,
+      fetchFn: _pages('old', calls),
+      useCache: true,
+      cacheKey: 'cache-hit',
+    );
+    await seed.fetchNext();
+    await seed.close();
 
-      final PagingCubit<int, String> cubit = PagingCubit<int, String>(
-        initialKey: 1,
-        fetchFn: _pages('new', calls),
-        useCache: true,
-        cacheKey: 'cache-hit',
-      );
-      addTearDown(cubit.close);
-      expect(cubit.state.items, <String>[
-        'old-p1',
-      ], reason: 'cached first page is shown immediately');
+    final PagingCubit<int, String> cubit = PagingCubit<int, String>(
+      initialKey: 1,
+      fetchFn: _pages('new', calls),
+      useCache: true,
+      cacheKey: 'cache-hit',
+    );
+    addTearDown(cubit.close);
+    expect(cubit.state.items, <String>[
+      'old-p1',
+    ], reason: 'cached first page is shown immediately');
 
-      await cubit.fetchNext();
-      expect(calls, <int>[1, 1]);
-      expect(cubit.state.items, <String>[
-        'new-p1',
-      ], reason: 'fresh first page replaces the cached one');
+    await cubit.fetchNext();
+    expect(calls, <int>[1, 1]);
+    expect(cubit.state.items, <String>[
+      'new-p1',
+    ], reason: 'fresh first page replaces the cached one');
 
-      await cubit.fetchNext();
-      expect(calls, <int>[1, 1, 2]);
-      expect(cubit.state.items, <String>['new-p1', 'new-p2']);
-    },
-  );
+    await cubit.fetchNext();
+    expect(calls, <int>[1, 1, 2]);
+    expect(cubit.state.items, <String>['new-p1', 'new-p2']);
+  });
 
   test('cacheKey keeps two lists of the same type apart', () async {
     final List<int> calls = <int>[];

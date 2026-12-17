@@ -4,8 +4,10 @@
  */
 
 import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:ferry/ferry.dart';
+
 import '../errors/api_exception.dart';
 import '../logging/logger.dart';
 import 'rest_api_exception_extension.dart';

@@ -81,9 +81,8 @@ void main() {
         const ApiException.unAuthorizedException(message: 'Unauthorized'),
       );
       expect(
-        const AuthException(
-          'invalid_grant: refresh token not found',
-        ).toSupabaseApiException(),
+        const AuthException('invalid_grant: refresh token not found')
+            .toSupabaseApiException(),
         const ApiException.unAuthorizedException(
           message: 'invalid_grant: refresh token not found',
         ),
@@ -110,9 +109,8 @@ void main() {
         ),
       );
       expect(
-        const AuthException(
-          'Anything',
-        ).toSupabaseApiException(forceLogout: true),
+        const AuthException('Anything')
+            .toSupabaseApiException(forceLogout: true),
         const ApiException.sessionExpiredException(message: 'Anything'),
       );
     });
@@ -151,9 +149,8 @@ void main() {
         const ApiException.unAuthorizedException(message: 'Sign in'),
       );
       expect(
-        const FunctionException(
-          status: 500,
-        ).toSupabaseApiException(forceLogout: true),
+        const FunctionException(status: 500)
+            .toSupabaseApiException(forceLogout: true),
         const ApiException.sessionExpiredException(message: 'Server Error'),
       );
     });
