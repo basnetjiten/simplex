@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Feat: add `SimplexTextField`, a customizable `TextField` with OFTA, IFTA, NTCH and HINT label styles. IFTA is the default; the widget is exported from `simplex_ui.dart`.
+* Chore: align `cached_network_image` and `shimmer` with standalone `material_ui`, update `build_runner` to 2.17.2, constrain the `gql_exec` test dependency, and remove unused direct dependencies.
 * Breaking: require Flutter 3.50.3 and Dart 3.14.3; migrate Material widgets to `material_ui`. Apps consuming Simplex must migrate their own Material imports and add `material_ui` to keep widget and theme types compatible. See the README for details.
 * Chore: update the example Android toolchain to AGP 9.3.1 and Gradle 9.5.0, and refresh its Android plugin lock to a KGP-compatible version.
 * Chore: update Freezed and JSON code generation for Dart 3.14, and regenerate the checked-in sources.
