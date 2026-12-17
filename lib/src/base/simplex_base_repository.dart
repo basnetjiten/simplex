@@ -6,6 +6,7 @@
 import 'dart:async';
 
 import 'package:fpdart/fpdart.dart';
+
 import '../errors/api_exception.dart';
 import '../errors/app_error.dart';
 import '../logging/logger.dart';

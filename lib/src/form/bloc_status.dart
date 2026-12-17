@@ -55,6 +55,8 @@ class ApiData<T> {
   final T _data;
   final String? message;
 
+  // Keep the public `data` parameter and private backing-field name.
+  // ignore: prefer_initializing_formals
   const ApiData.fromData({required T data, this.message}) : _data = data;
 
   /// Extracts data as type [R]

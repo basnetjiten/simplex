@@ -294,20 +294,17 @@ void main() {
       );
     });
 
-    test(
-      'an Edge Function error without a JSON body falls back to the reason phrase',
-      () {
-        const FunctionException error = FunctionException(
-          status: 502,
-          details: '<html></html>',
-          reasonPhrase: 'Bad Gateway',
-        );
-        expect(
-          error.toSupabaseApiException(),
-          const ApiException.serverException(message: 'Bad Gateway'),
-        );
-      },
-    );
+    test('an Edge Function error without a JSON body falls back to the reason phrase', () {
+      const FunctionException error = FunctionException(
+        status: 502,
+        details: '<html></html>',
+        reasonPhrase: 'Bad Gateway',
+      );
+      expect(
+        error.toSupabaseApiException(),
+        const ApiException.serverException(message: 'Bad Gateway'),
+      );
+    });
 
     test('Postgrest, Auth and Storage errors keep their codes', () {
       expect(

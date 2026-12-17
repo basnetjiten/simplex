@@ -2,6 +2,8 @@
 
 **Simplex** is a lightweight, standardized Flutter framework designed to accelerate development by providing robust base classes for BLoC/Cubit, advanced form management, and reusable utility modules.
 
+Simplex requires Flutter 3.50.3 or later and Dart 3.14.3 or later. Its Material widgets use the standalone `material_ui` package. Apps upgrading to this version must migrate their Material imports to `package:material_ui/material_ui.dart` so their widget types and themes match Simplex.
+
 ---
 
 ## 🌟 Why Simplex?
@@ -119,7 +121,34 @@ final emailField = Field<String>(value: '').validate([
 ]);
 ```
 
-### 5. Logging
+### 5. Text Fields
+`SimplexTextField` wraps Flutter's `TextField` with Simplex decoration defaults and the OFTA, IFTA, NTCH and HINT label styles. IFTA is the default. It is a plain text input; use `SimplexFormField` when you need `Form` integration or validation.
+
+```dart
+import 'package:material_ui/material_ui.dart';
+import 'package:simplex/simplex_ui.dart';
+
+SimplexTextField(
+  labelText: 'Email address',
+  hintText: 'name@example.com',
+  keyboardType: TextInputType.emailAddress,
+  // IFTA is the default; choose another style when it suits the form.
+  labelStyle: AppFieldLabelStyle.infieldTop,
+)
+```
+
+Choose a label style with `labelStyle`:
+
+- `AppFieldLabelStyle.externalTop` (OFTA) places a persistent label above the field.
+- `AppFieldLabelStyle.infieldTop` (IFTA) floats the label inside an unbroken outline. This is the default.
+- `AppFieldLabelStyle.notchedBorder` (NTCH) uses a standard notched outline.
+- `AppFieldLabelStyle.hintOnly` (HINT) shows the label as a hint that disappears after text entry.
+
+Pass an `InputDecoration` through `inputDecoration` for other Material decoration settings. Explicit `SimplexTextField` properties, such as `labelText`, `hintText`, and border options, take precedence over matching values in that decoration.
+
+See the [developer guide to field label styles](docs/form_field_label_styles.md) for the behavior and naming standard.
+
+### 6. Logging
 `SimplexAppLogger` writes everything the package logs. Replace its logger to change the printer, the output or the level, for example in release builds or in tests:
 
 ```dart
@@ -173,7 +202,7 @@ dependencies:
 Simplex relies on `freezed` and `json_serializable`. Run the generator:
 
 ```bash
-dart run build_runner build -d
+dart run build_runner build
 ```
 
 ---
