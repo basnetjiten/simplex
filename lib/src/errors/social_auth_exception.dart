@@ -4,6 +4,7 @@
  */
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+
 import 'app_error.dart';
 part 'social_auth_exception.freezed.dart';
 

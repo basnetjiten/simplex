@@ -5,6 +5,7 @@
 
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../logging/logger.dart';
 
 /// A wrapper around [Supabase] to initialize and retrieve client instances

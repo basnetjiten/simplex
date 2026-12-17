@@ -77,9 +77,8 @@ void main() {
   group('success status', () {
     test('200 returns the parsed value', () async {
       expect(
-        await _source(
-          _StubAdapter(body: _json(<String, String>{'name': 'a'})),
-        ).getName(),
+        await _source(_StubAdapter(body: _json(<String, String>{'name': 'a'})))
+            .getName(),
         'a',
       );
     });
@@ -249,9 +248,8 @@ void main() {
       'a throw inside onResponse becomes a generic serverException',
       () async {
         await expectLater(
-          _source(
-            _StubAdapter(body: _json(<String, int>{'name': 1})),
-          ).getName(),
+          _source(_StubAdapter(body: _json(<String, int>{'name': 1})))
+              .getName(),
           _server('UnExpected Error Occurred!'),
         );
       },

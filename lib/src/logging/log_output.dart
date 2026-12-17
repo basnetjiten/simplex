@@ -6,6 +6,7 @@
 import 'dart:developer';
 
 import 'package:logger/logger.dart';
+
 import '../extensions/date_time_extension.dart';
 
 class AppLogOutput extends LogOutput {

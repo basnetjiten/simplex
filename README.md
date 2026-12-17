@@ -2,6 +2,8 @@
 
 **Simplex** is a lightweight, standardized Flutter framework designed to accelerate development by providing robust base classes for BLoC/Cubit, advanced form management, and reusable utility modules.
 
+Simplex requires Flutter 3.50.3 or later and Dart 3.14.3 or later. Its Material widgets use the standalone `material_ui` package. Apps upgrading to this version must migrate their Material imports to `package:material_ui/material_ui.dart` so their widget types and themes match Simplex.
+
 ---
 
 ## 🌟 Why Simplex?

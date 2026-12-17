@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'paging_state.dart';
@@ -9,6 +9,7 @@ part of 'paging_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $PagingStateCopyWith<K, T, PagingState<K, T>> get copyWith => _$PagingStateCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PagingState<K, T>&&const DeepCollectionEquality().equals(other.items, items)&&const DeepCollectionEquality().equals(other.initialKey, initialKey)&&const DeepCollectionEquality().equals(other.nextKey, nextKey)&&const DeepCollectionEquality().equals(other.error, error)&&(identical(other.hasNextPage, hasNextPage) || other.hasNextPage == hasNextPage)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.search, search) || other.search == search)&&(identical(other.cancelToken, cancelToken) || other.cancelToken == cancelToken));
+  final _this = this as PagingState<K, T>;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PagingState<K, T>&&const DeepCollectionEquality().equals(other.items, _this.items)&&const DeepCollectionEquality().equals(other.initialKey, _this.initialKey)&&const DeepCollectionEquality().equals(other.nextKey, _this.nextKey)&&const DeepCollectionEquality().equals(other.error, _this.error)&&(identical(other.hasNextPage, _this.hasNextPage) || other.hasNextPage == _this.hasNextPage)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.search, _this.search) || other.search == _this.search)&&(identical(other.cancelToken, _this.cancelToken) || other.cancelToken == _this.cancelToken));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(items),const DeepCollectionEquality().hash(initialKey),const DeepCollectionEquality().hash(nextKey),const DeepCollectionEquality().hash(error),hasNextPage,isLoading,search,cancelToken);
+int get hashCode {
+  final _this = this as PagingState<K, T>;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),const DeepCollectionEquality().hash(_this.initialKey),const DeepCollectionEquality().hash(_this.nextKey),const DeepCollectionEquality().hash(_this.error),_this.hasNextPage,_this.isLoading,_this.search,_this.cancelToken);
+}
 
 @override
 String toString() {
-  return 'PagingState<$K, $T>(items: $items, initialKey: $initialKey, nextKey: $nextKey, error: $error, hasNextPage: $hasNextPage, isLoading: $isLoading, search: $search, cancelToken: $cancelToken)';
+  final _this = this as PagingState<K, T>;
+  return 'PagingState<$K, $T>(items: ${_this.items}, initialKey: ${_this.initialKey}, nextKey: ${_this.nextKey}, error: ${_this.error}, hasNextPage: ${_this.hasNextPage}, isLoading: ${_this.isLoading}, search: ${_this.search}, cancelToken: ${_this.cancelToken})';
 }
 
 
@@ -63,7 +69,7 @@ class _$PagingStateCopyWithImpl<K,T,$Res>
 /// Create a copy of PagingState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? initialKey = freezed,Object? nextKey = freezed,Object? error = freezed,Object? hasNextPage = null,Object? isLoading = null,Object? search = freezed,Object? cancelToken = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(PagingState(
 items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<T>,initialKey: freezed == initialKey ? _self.initialKey : initialKey // ignore: cast_nullable_to_non_nullable
 as K?,nextKey: freezed == nextKey ? _self.nextKey : nextKey // ignore: cast_nullable_to_non_nullable
@@ -212,7 +218,7 @@ return $default(_that.items,_that.initialKey,_that.nextKey,_that.error,_that.has
 
 
 class _PagingState<K,T> extends PagingState<K, T> {
-  const _PagingState({final  List<T> items = const [], this.initialKey, this.nextKey, this.error, this.hasNextPage = true, this.isLoading = false, this.search, this.cancelToken}): _items = items,super._();
+  const _PagingState({ List<T> items = const [], this.initialKey, this.nextKey, this.error, this.hasNextPage = true, this.isLoading = false, this.search, this.cancelToken}): _items = items,super._();
   
 
  final  List<T> _items;
@@ -240,16 +246,18 @@ _$PagingStateCopyWith<K, T, _PagingState<K, T>> get copyWith => __$PagingStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PagingState<K, T>&&const DeepCollectionEquality().equals(other._items, _items)&&const DeepCollectionEquality().equals(other.initialKey, initialKey)&&const DeepCollectionEquality().equals(other.nextKey, nextKey)&&const DeepCollectionEquality().equals(other.error, error)&&(identical(other.hasNextPage, hasNextPage) || other.hasNextPage == hasNextPage)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.search, search) || other.search == search)&&(identical(other.cancelToken, cancelToken) || other.cancelToken == cancelToken));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PagingState<K, T>&&const DeepCollectionEquality().equals(other.items, _items)&&const DeepCollectionEquality().equals(other.initialKey, initialKey)&&const DeepCollectionEquality().equals(other.nextKey, nextKey)&&const DeepCollectionEquality().equals(other.error, error)&&(identical(other.hasNextPage, hasNextPage) || other.hasNextPage == hasNextPage)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.search, search) || other.search == search)&&(identical(other.cancelToken, cancelToken) || other.cancelToken == cancelToken));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),const DeepCollectionEquality().hash(initialKey),const DeepCollectionEquality().hash(nextKey),const DeepCollectionEquality().hash(error),hasNextPage,isLoading,search,cancelToken);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),const DeepCollectionEquality().hash(initialKey),const DeepCollectionEquality().hash(nextKey),const DeepCollectionEquality().hash(error),hasNextPage,isLoading,search,cancelToken);
+}
 
 @override
 String toString() {
-  return 'PagingState<$K, $T>(items: $items, initialKey: $initialKey, nextKey: $nextKey, error: $error, hasNextPage: $hasNextPage, isLoading: $isLoading, search: $search, cancelToken: $cancelToken)';
+    return 'PagingState<$K, $T>(items: $items, initialKey: $initialKey, nextKey: $nextKey, error: $error, hasNextPage: $hasNextPage, isLoading: $isLoading, search: $search, cancelToken: $cancelToken)';
 }
 
 

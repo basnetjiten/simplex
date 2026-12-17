@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:rxdart/rxdart.dart';
+
 import '../base/simplex_base_bloc.dart';
 
 part 'query_filter_bloc.freezed.dart';
@@ -21,11 +22,10 @@ class QueryFilterBloc extends SimplexBloc<QueryFilterEvent, QueryFilterState> {
     : super(const QueryFilterState.query()) {
     on<QueryFilterEvent>(
       _onToggleSearchView,
-      transformer:
-          (
-            Stream<QueryFilterEvent> events,
-            Stream<QueryFilterEvent> Function(QueryFilterEvent) mapper,
-          ) => events.debounceTime(debounceDuration).switchMap(mapper),
+      transformer: (
+        Stream<QueryFilterEvent> events,
+        Stream<QueryFilterEvent> Function(QueryFilterEvent) mapper,
+      ) => events.debounceTime(debounceDuration).switchMap(mapper),
     );
   }
 

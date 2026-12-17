@@ -4,6 +4,7 @@
  */
 
 import 'package:logger/logger.dart';
+
 import 'log_output.dart';
 
 /// Static logging helpers used across the package.

@@ -51,21 +51,18 @@ void main() {
       );
     });
 
-    test(
-      'maps an Error thrown while mapping to a generic serverError instead of throwing',
-      () async {
-        final Either<AppError, int> result = await _Repository().run(
-          Future<String>.value('1'),
-          (String data) => (data as dynamic) as int,
-        ); // TypeError
-        expect(
-          result,
-          left<AppError, int>(
-            const AppError.serverError(message: 'Server Error'),
-          ),
-        );
-      },
-    );
+    test('maps an Error thrown while mapping to a generic serverError instead of throwing', () async {
+      final Either<AppError, int> result = await _Repository().run(
+        Future<String>.value('1'),
+        (String data) => (data as dynamic) as int,
+      ); // TypeError
+      expect(
+        result,
+        left<AppError, int>(
+          const AppError.serverError(message: 'Server Error'),
+        ),
+      );
+    });
   });
 
   group('handleAPICall', () {
@@ -87,17 +84,14 @@ void main() {
       expect(cubit.state, 'failure:Down');
     });
 
-    test(
-      'emits a failure state when the call throws a non-AppError instead of leaving the UI stuck',
-      () async {
-        final _Cubit cubit = _Cubit();
-        addTearDown(cubit.close);
-        await cubit.load(
-          Future<Either<AppError, String>>.error(StateError('bug')),
-        );
-        expect(cubit.state, 'failure:Server Error');
-      },
-    );
+    test('emits a failure state when the call throws a non-AppError instead of leaving the UI stuck', () async {
+      final _Cubit cubit = _Cubit();
+      addTearDown(cubit.close);
+      await cubit.load(
+        Future<Either<AppError, String>>.error(StateError('bug')),
+      );
+      expect(cubit.state, 'failure:Server Error');
+    });
 
     test('emits a failure state when onSuccess throws', () async {
       final _Cubit cubit = _Cubit();
