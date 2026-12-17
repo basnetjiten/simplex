@@ -181,6 +181,6 @@ The cubit also allows for local state mutation directly without needing network 
 
 - `flutter analyze lib test` must report no issues, and `dart format` must leave the hand-written files unchanged (generated `*.freezed.dart` / `*.g.dart` are skipped).
 - `flutter test` runs the suite. `flutter test --coverage` writes `coverage/lcov.info`, which git ignores.
-- Regenerate freezed and json code with `dart run build_runner build --delete-conflicting-outputs`.
+- Regenerate Freezed and JSON code with `dart run build_runner build`.
 - Tests use small hand-written fakes instead of a mocking library: a Dio `HttpClientAdapter` stub, a ferry `Client` fake, `MockClient` from `package:http/testing.dart`, and a fake `BaseCacheManager` for images. Log output can be captured by assigning `SimplexAppLogger.logger`.
 - `example/` is a consumer of the public API. After an API change run `flutter analyze` and `flutter test` there too.

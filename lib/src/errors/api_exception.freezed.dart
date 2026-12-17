@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'api_exception.dart';
@@ -9,6 +9,7 @@ part of 'api_exception.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$ApiException {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApiException);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ApiException);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ApiException()';
+    return 'ApiException()';
 }
 
 
@@ -221,16 +222,18 @@ _$ServerExceptionCopyWith<_ServerException> get copyWith => __$ServerExceptionCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServerException&&(identical(other.message, message) || other.message == message)&&(identical(other.code, code) || other.code == code));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServerException&&(identical(other.message, message) || other.message == message)&&(identical(other.code, code) || other.code == code));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message,code);
+int get hashCode {
+    return Object.hash(runtimeType,message,code);
+}
 
 @override
 String toString() {
-  return 'ApiException.serverException(message: $message, code: $code)';
+    return 'ApiException.serverException(message: $message, code: $code)';
 }
 
 
@@ -283,7 +286,7 @@ class _Network implements ApiException {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Network);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Network);
 }
 
 
@@ -292,7 +295,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ApiException.network()';
+    return 'ApiException.network()';
 }
 
 
@@ -321,16 +324,18 @@ _$UnAuthorizedExceptionCopyWith<_UnAuthorizedException> get copyWith => __$UnAut
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UnAuthorizedException&&(identical(other.message, message) || other.message == message)&&(identical(other.code, code) || other.code == code));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UnAuthorizedException&&(identical(other.message, message) || other.message == message)&&(identical(other.code, code) || other.code == code));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message,code);
+int get hashCode {
+    return Object.hash(runtimeType,message,code);
+}
 
 @override
 String toString() {
-  return 'ApiException.unAuthorizedException(message: $message, code: $code)';
+    return 'ApiException.unAuthorizedException(message: $message, code: $code)';
 }
 
 
@@ -388,16 +393,18 @@ _$SessionExpiredExceptionCopyWith<_SessionExpiredException> get copyWith => __$S
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SessionExpiredException&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SessionExpiredException&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
 
 @override
 String toString() {
-  return 'ApiException.sessionExpiredException(message: $message)';
+    return 'ApiException.sessionExpiredException(message: $message)';
 }
 
 
@@ -455,16 +462,18 @@ _$ForbiddenExceptionCopyWith<_ForbiddenException> get copyWith => __$ForbiddenEx
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ForbiddenException&&(identical(other.message, message) || other.message == message)&&(identical(other.code, code) || other.code == code));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ForbiddenException&&(identical(other.message, message) || other.message == message)&&(identical(other.code, code) || other.code == code));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message,code);
+int get hashCode {
+    return Object.hash(runtimeType,message,code);
+}
 
 @override
 String toString() {
-  return 'ApiException.forbiddenException(message: $message, code: $code)';
+    return 'ApiException.forbiddenException(message: $message, code: $code)';
 }
 
 
@@ -522,16 +531,18 @@ _$TimeOutExceptionCopyWith<_TimeOutException> get copyWith => __$TimeOutExceptio
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TimeOutException&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TimeOutException&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
 
 @override
 String toString() {
-  return 'ApiException.timeOut(message: $message)';
+    return 'ApiException.timeOut(message: $message)';
 }
 
 

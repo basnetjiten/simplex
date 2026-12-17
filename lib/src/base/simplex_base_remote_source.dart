@@ -5,6 +5,7 @@
 
 import 'package:dio/dio.dart';
 import 'package:ferry/ferry.dart';
+
 import '../core/auth_error_interceptor.dart';
 import '../errors/api_exception.dart';
 import '../extensions/graphql_exception_extension.dart';

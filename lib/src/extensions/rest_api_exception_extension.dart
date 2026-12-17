@@ -4,6 +4,7 @@
  */
 
 import 'package:dio/dio.dart';
+
 import '../errors/api_exception.dart';
 
 extension RestApiExceptionDioX on DioException {

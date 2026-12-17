@@ -96,32 +96,29 @@ void main() {
       expect(cubit.state.items, <String>['a']);
     });
 
-    test(
-      'keeps the error and the loaded items when a page fails, and retries the same page',
-      () async {
-        int attempts = 0;
-        final PagingCubit<int, String> cubit = PagingCubit<int, String>(
-          initialKey: 1,
-          fetchFn: (int page, String? search) async {
-            if (page == 2 && attempts++ == 0) {
-              throw StateError('offline');
-            }
-            return (<String>['p$page'], page + 1);
-          },
-        );
-        addTearDown(cubit.close);
+    test('keeps the error and the loaded items when a page fails, and retries the same page', () async {
+      int attempts = 0;
+      final PagingCubit<int, String> cubit = PagingCubit<int, String>(
+        initialKey: 1,
+        fetchFn: (int page, String? search) async {
+          if (page == 2 && attempts++ == 0) {
+            throw StateError('offline');
+          }
+          return (<String>['p$page'], page + 1);
+        },
+      );
+      addTearDown(cubit.close);
 
-        await cubit.fetchNext();
-        await cubit.fetchNext();
-        expect(cubit.state.error, isA<StateError>());
-        expect(cubit.state.isLoading, isFalse);
-        expect(cubit.state.items, <String>['p1']);
+      await cubit.fetchNext();
+      await cubit.fetchNext();
+      expect(cubit.state.error, isA<StateError>());
+      expect(cubit.state.isLoading, isFalse);
+      expect(cubit.state.items, <String>['p1']);
 
-        await cubit.fetchNext();
-        expect(cubit.state.error, isNull);
-        expect(cubit.state.items, <String>['p1', 'p2']);
-      },
-    );
+      await cubit.fetchNext();
+      expect(cubit.state.error, isNull);
+      expect(cubit.state.items, <String>['p1', 'p2']);
+    });
 
     test(
       'refresh reloads from the initial key and replaces the items',

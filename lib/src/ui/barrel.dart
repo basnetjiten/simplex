@@ -8,4 +8,5 @@
 export 'outlined_input_border.dart';
 export 'simplex_cache_network_image.dart';
 export 'simplex_form_field.dart';
+export 'simplex_text_field.dart';
 export 'simplex_svg_image.dart';

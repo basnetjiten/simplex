@@ -3,7 +3,7 @@
  * @Date: 13/12/2024
  */
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class OutlinedInputBorder extends InputBorder {
   /// Creates a rounded rectangle outline border for an [InputDecorator].
