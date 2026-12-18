@@ -6,6 +6,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../errors/api_exception.dart';
+import '../localization/simplex_messages.dart';
 import 'rest_api_exception_extension.dart';
 
 extension SupabaseExceptionX on Object {
@@ -40,7 +41,13 @@ extension SupabaseExceptionX on Object {
         );
       }
 
-      return ApiException.serverException(message: message, code: self.code);
+      return ApiException.serverException(
+        message: SimplexMessages.resolveOrDefault(
+          message,
+          SimplexMessageKey.serverError,
+        ),
+        code: self.code,
+      );
     }
 
     if (self is AuthException) {
@@ -65,7 +72,13 @@ extension SupabaseExceptionX on Object {
         );
       }
 
-      return ApiException.serverException(message: message, code: self.code);
+      return ApiException.serverException(
+        message: SimplexMessages.resolveOrDefault(
+          message,
+          SimplexMessageKey.serverError,
+        ),
+        code: self.code,
+      );
     }
 
     if (self is StorageException) {
@@ -86,13 +99,23 @@ extension SupabaseExceptionX on Object {
         );
       }
 
-      return ApiException.serverException(message: message, code: self.error);
+      return ApiException.serverException(
+        message: SimplexMessages.resolveOrDefault(
+          message,
+          SimplexMessageKey.serverError,
+        ),
+        code: self.error,
+      );
     }
 
     if (self is FunctionException) {
       final Object? details = self.details;
-      final String message =
-          restErrorMessage(details) ?? self.reasonPhrase ?? 'Server Error';
+      final String? errorMessage =
+          restErrorMessage(details) ?? self.reasonPhrase;
+      final String message = SimplexMessages.resolveOrDefault(
+        errorMessage,
+        SimplexMessageKey.serverError,
+      );
       final String? code = restErrorCode(details);
 
       if (forceLogout) {

@@ -6,6 +6,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'app_error.dart';
+import '../localization/simplex_messages.dart';
 part 'social_auth_exception.freezed.dart';
 
 @freezed
@@ -26,8 +27,12 @@ class SocialAuthException with _$SocialAuthException implements Exception {
 
   AppError toAppError() {
     return when(
-      aborted: () => const AppError.validationError(message: 'Login cancelled'),
-      unexpected: () => AppError.validationError(message: 'Server Error'),
+      aborted: () => AppError.validationError(
+        message: SimplexMessages.resolve(SimplexMessageKey.loginCancelled),
+      ),
+      unexpected: () => AppError.validationError(
+        message: SimplexMessages.resolve(SimplexMessageKey.serverError),
+      ),
       error: (AppError error) => error,
     );
   }
