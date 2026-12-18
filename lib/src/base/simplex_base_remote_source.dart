@@ -11,6 +11,7 @@ import '../errors/api_exception.dart';
 import '../extensions/graphql_exception_extension.dart';
 import '../extensions/rest_api_exception_extension.dart';
 import '../logging/logger.dart';
+import '../localization/simplex_messages.dart';
 
 /// A base class for handling API calls with standardized error handling and authentication.
 ///
@@ -118,7 +119,9 @@ class SimplexBaseRemoteSource {
         return response.data!;
       }
 
-      throw ApiException.serverException(message: 'Server Error');
+      throw ApiException.serverException(
+        message: SimplexMessages.resolve(SimplexMessageKey.serverError),
+      );
     } on ApiException catch (e) {
       if (notifyAuthErrors) {
         _authErrorInterceptor.intercept(e);
@@ -186,7 +189,9 @@ class SimplexBaseRemoteSource {
       rethrow;
     } catch (e, stackTrace) {
       SimplexAppLogger.logAppError(e, stackTrace);
-      throw const ApiException.serverException(message: _unexpectedError);
+      throw ApiException.serverException(
+        message: SimplexMessages.resolve(SimplexMessageKey.unexpectedError),
+      );
     }
 
     final int status = response.statusCode ?? 0;
@@ -204,11 +209,11 @@ class SimplexBaseRemoteSource {
       rethrow;
     } catch (e, stackTrace) {
       SimplexAppLogger.logAppError(e, stackTrace);
-      throw const ApiException.serverException(message: _unexpectedError);
+      throw ApiException.serverException(
+        message: SimplexMessages.resolve(SimplexMessageKey.unexpectedError),
+      );
     }
   }
-
-  static const String _unexpectedError = 'UnExpected Error Occurred!';
 }
 
 /// A specialized version of SimplexBaseRemoteSource for GraphQL only.

@@ -4,6 +4,7 @@
  */
 
 import '../errors/app_error.dart';
+import '../localization/simplex_messages.dart';
 
 /// Extension on [AppError] that provides a convenient way to map different
 /// error types to a consistent message format.
@@ -20,11 +21,21 @@ extension AppErrorExtension on AppError {
     return when(
       serverError: (String message, String? code) => onFailure(message),
       validationError: (message) => onFailure(message),
-      unAuthorized: (String? message, String? code) =>
-          onFailure(message ?? 'Unauthorized access.'),
-      unAuthenticated: (String? message, String? code) =>
-          onFailure(message ?? 'Unauthenticated access.'),
-      noInternet: () => onFailure('No internet connection.'),
+      unAuthorized: (String? message, String? code) => onFailure(
+        SimplexMessages.resolveOrDefault(
+          message,
+          SimplexMessageKey.unauthorizedAccess,
+        ),
+      ),
+      unAuthenticated: (String? message, String? code) => onFailure(
+        SimplexMessages.resolveOrDefault(
+          message,
+          SimplexMessageKey.unauthenticatedAccess,
+        ),
+      ),
+      noInternet: () => onFailure(
+        SimplexMessages.resolve(SimplexMessageKey.noInternetConnection),
+      ),
       timeOut: (message) => onFailure(message),
       unSupportedPlatform: (message) => onFailure(message),
     );

@@ -90,6 +90,15 @@ await handleAPICall<Order>(
 );
 ```
 
+#### Localizing Simplex fallback messages
+
+Simplex keeps backend-provided error messages as returned by the server. Its
+own fallback messages (for example, when a response has no message) default to
+English and can be resolved through the app's active localization at runtime.
+The [localization setup guide](docs/localization.md) includes the app's Flutter
+localization configuration, the complete English ARB catalog, and an
+exhaustive mapping for every Simplex message key.
+
 #### **Repository**
 Use `SimplexBaseRepository` to wrap remote calls into an `EitherResponse`. It converts `ApiException` (data layer) into `AppError` (domain layer) automatically.
 

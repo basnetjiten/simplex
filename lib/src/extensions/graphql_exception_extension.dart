@@ -10,6 +10,7 @@ import 'package:ferry/ferry.dart';
 
 import '../errors/api_exception.dart';
 import '../logging/logger.dart';
+import '../localization/simplex_messages.dart';
 import 'rest_api_exception_extension.dart';
 
 extension GraphqlApiExceptionXGraphQl<TData, TVars>
@@ -48,11 +49,14 @@ extension GraphqlApiExceptionXGraphQl<TData, TVars>
         }
 
         // we are interested for first error only
-        final String errorMessage = graphqlErrors!.first.message;
+        final String errorMessage = SimplexMessages.resolveOrDefault(
+          graphqlErrors!.first.message,
+          SimplexMessageKey.serverException,
+        );
         return ApiException.serverException(message: errorMessage, code: code);
       } else {
         return ApiException.serverException(
-          message: 'Server Error',
+          message: SimplexMessages.resolve(SimplexMessageKey.serverError),
           code: code,
         );
       }
@@ -61,16 +65,24 @@ extension GraphqlApiExceptionXGraphQl<TData, TVars>
         info: linkException?.originalException.toString(),
       );
 
-      return ApiException.serverException(message: 'Server Error');
+      return ApiException.serverException(
+        message: SimplexMessages.resolve(SimplexMessageKey.serverError),
+      );
     }
   }
 
   String _extractMessage(Map<String, dynamic> response) {
     final message = response['message'];
 
-    if (message is String) return message;
-    if (message is List && message.isNotEmpty) return message.first.toString();
+    if (message is String && message.trim().isNotEmpty) return message;
+    if (message is List && message.isNotEmpty) {
+      final String firstMessage = message.first.toString();
+      if (firstMessage.trim().isNotEmpty) return firstMessage;
+    }
 
-    return graphqlErrors?.first.message ?? 'An error occurred';
+    return SimplexMessages.resolveOrDefault(
+      graphqlErrors?.first.message,
+      SimplexMessageKey.genericError,
+    );
   }
 }
