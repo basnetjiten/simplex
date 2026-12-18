@@ -32,3 +32,6 @@ build/
 
 # `flutter test --coverage` output.
 coverage/
+
+# FVM Version Cache
+.fvm/
