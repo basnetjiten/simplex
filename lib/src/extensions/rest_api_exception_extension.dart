@@ -6,6 +6,7 @@
 import 'package:dio/dio.dart';
 
 import '../errors/api_exception.dart';
+import '../localization/simplex_messages.dart';
 
 extension RestApiExceptionDioX on DioException {
   /// Converts a [DioException] to an [ApiException].
@@ -27,7 +28,9 @@ extension RestApiExceptionDioX on DioException {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.receiveTimeout:
       case DioExceptionType.transformTimeout:
-        return ApiException.timeOut(message: 'Time out Error');
+        return ApiException.timeOut(
+          message: SimplexMessages.resolve(SimplexMessageKey.timeoutError),
+        );
 
       case DioExceptionType.connectionError:
         return const ApiException.network();
@@ -49,20 +52,32 @@ extension RestApiExceptionDioX on DioException {
         }
 
         return ApiException.serverException(
-          message: message ?? 'Server Exception',
+          message: SimplexMessages.resolveOrDefault(
+            message,
+            SimplexMessageKey.serverException,
+          ),
           code: code,
         );
       case DioExceptionType.badCertificate:
         return ApiException.serverException(
-          message: message ?? 'Bad Certificate',
+          message: SimplexMessages.resolveOrDefault(
+            message,
+            SimplexMessageKey.badCertificate,
+          ),
         );
       case DioExceptionType.cancel:
         return ApiException.serverException(
-          message: message ?? 'Request Cancelled',
+          message: SimplexMessages.resolveOrDefault(
+            message,
+            SimplexMessageKey.requestCancelled,
+          ),
         );
       case DioExceptionType.unknown:
         return ApiException.serverException(
-          message: message ?? 'Unknown Error',
+          message: SimplexMessages.resolveOrDefault(
+            message,
+            SimplexMessageKey.unknownError,
+          ),
         );
     }
   }

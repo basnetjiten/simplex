@@ -10,6 +10,7 @@ import 'package:fpdart/fpdart.dart';
 import '../errors/api_exception.dart';
 import '../errors/app_error.dart';
 import '../logging/logger.dart';
+import '../localization/simplex_messages.dart';
 import '../typedefs/typedefs.dart';
 
 /// A base repository class that provides standardized error handling and response processing
@@ -111,7 +112,11 @@ class SimplexBaseRepository {
       rethrow;
     } catch (e, stackTrace) {
       SimplexAppLogger.logAppError(e, stackTrace);
-      return left(const AppError.serverError(message: 'Server Error'));
+      return left(
+        AppError.serverError(
+          message: SimplexMessages.resolve(SimplexMessageKey.serverError),
+        ),
+      );
     }
   }
 

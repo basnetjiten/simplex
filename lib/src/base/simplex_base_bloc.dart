@@ -10,6 +10,7 @@ import 'package:fpdart/fpdart.dart';
 
 import '../errors/app_error.dart';
 import '../extensions/app_error_extension.dart';
+import '../localization/simplex_messages.dart';
 import '../pagination/models/paginated_response_model.dart';
 
 /// A custom base BLoC class that simplifies API call handling and state management.
@@ -138,8 +139,6 @@ abstract class SimplexCubit<S> extends Cubit<S> with SimplexBaseMixin<S> {
 }
 
 /// Failure message emitted when a call fails with something other than an [AppError].
-const String _unexpectedErrorMessage = 'Server Error';
-
 mixin SimplexBaseMixin<S> on BlocBase<S> {
   /// Internal method to handle API calls and state emission
   Future<void> performAPICall<R>({
@@ -183,7 +182,9 @@ mixin SimplexBaseMixin<S> on BlocBase<S> {
       if (!isClosed) {
         emitState(
           _failureState(
-            const AppError.serverError(message: _unexpectedErrorMessage),
+            AppError.serverError(
+              message: SimplexMessages.resolve(SimplexMessageKey.serverError),
+            ),
             onFailure,
             onError,
           ),
