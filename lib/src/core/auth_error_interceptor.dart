@@ -5,6 +5,7 @@
 
 import '../base/simplex_auth_error_interceptor.dart';
 import '../errors/api_exception.dart';
+import '../localization/simplex_messages.dart';
 import 'simplex_auth_event_bus.dart';
 
 /// A singleton interceptor that handles authentication-related errors by emitting
@@ -41,11 +42,23 @@ class AuthErrorInterceptor implements SimplexAuthErrorInterceptor {
     exception.maybeWhen(
       orElse: () {},
       unAuthorizedException: (String? message, String? code) =>
-          onUnAuthenticated(message ?? 'Un-Authenticated', code: code),
-      sessionExpiredException: (String? message) =>
-          onSessionExpired(message ?? 'Session Expired'),
-      forbiddenException: (String? message, String? code) =>
-          onForbidden(message ?? 'Forbidden', code: code),
+          onUnAuthenticated(
+            SimplexMessages.resolveOrDefault(
+              message,
+              SimplexMessageKey.unauthenticated,
+            ),
+            code: code,
+          ),
+      sessionExpiredException: (String? message) => onSessionExpired(
+        SimplexMessages.resolveOrDefault(
+          message,
+          SimplexMessageKey.sessionExpired,
+        ),
+      ),
+      forbiddenException: (String? message, String? code) => onForbidden(
+        SimplexMessages.resolveOrDefault(message, SimplexMessageKey.forbidden),
+        code: code,
+      ),
     );
   }
 
