@@ -1,16 +1,24 @@
-# example
+# simplex_example
 
-A new Flutter project.
+A small app that shows the main parts of the `simplex` package:
 
-## Getting Started
+- REST with `SimplexRestRemoteSource`, a repository and `PagingCubit` (Posts, from jsonplaceholder.typicode.com)
+- a searchable list (Countries)
+- forms with `Field`, `FormMixin`, `BlocStatus` and `SimplexFormField` (Login, Register, Contact)
+- `SimplexTextField` is also available for non-validating inputs, with OFTA, IFTA, NTCH and HINT label styles; IFTA is the default
+- Supabase with `SimplexSupabaseRemoteSource` (Todos)
 
-This project is a starting point for a Flutter application.
+## Run
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+flutter pub get
+flutter run
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+The Supabase demo needs a project with a `todos` table. Pass its URL and anon key at launch:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```sh
+flutter run --dart-define=SUPABASE_URL=https://<project>.supabase.co --dart-define=SUPABASE_ANON_KEY=<anon-key>
+```
+
+Without them the other demos still work, and the Supabase screen explains how to enable it.
