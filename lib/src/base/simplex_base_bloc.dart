@@ -267,7 +267,7 @@ abstract class SimplexBlocBase<E, S> extends BlocBase<S> {
   void _emitError(
     Emitter<S>? emitter,
     AppError error,
-    S Function(String) onInvalidOrFailure,
+    S Function(String error) onInvalidOrFailure,
   ) {
     final state = error.mapErrorMessage<S>(onInvalidOrFailure);
     _emitState(emitter, state);
