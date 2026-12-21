@@ -2,9 +2,9 @@
 import 'package:bloc/bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
-import 'package:simplex/simplex_base.dart';
-import 'package:simplex/simplex_errors.dart';
-import 'package:simplex/simplex_paging.dart';
+import 'package:simplex_flutter/simplex_base.dart';
+import 'package:simplex_flutter/simplex_errors.dart';
+import 'package:simplex_flutter/simplex_paging.dart';
 
 typedef _Call = Future<Either<AppError, String>>;
 

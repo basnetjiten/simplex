@@ -1,4 +1,4 @@
-import 'package:simplex/simplex_forms.dart';
+import 'package:simplex_flutter/simplex_forms.dart';
 
 class RegisterState with FormMixin {
   final Field<String> name;

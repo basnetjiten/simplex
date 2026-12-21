@@ -39,7 +39,7 @@ typedef SimplexMessageResolverErrorHandler = void Function(
 /// with a callback into the app's current localization source, then update the
 /// callback whenever the app's active locale changes.
 ///
-/// See `docs/localization.md` for the complete Flutter `gen-l10n` setup,
+/// See `doc/localization.md` for the complete Flutter `gen-l10n` setup,
 /// English ARB catalog, and exhaustive resolver mapping.
 class SimplexMessages {
   SimplexMessages._();

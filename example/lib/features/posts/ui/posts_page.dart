@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:simplex/simplex_extensions.dart';
-import 'package:simplex/simplex_forms.dart';
-import 'package:simplex/simplex_paging.dart';
-import 'package:simplex/simplex_query.dart';
-import 'package:simplex/simplex_ui.dart';
+import 'package:simplex_flutter/simplex_extensions.dart';
+import 'package:simplex_flutter/simplex_forms.dart';
+import 'package:simplex_flutter/simplex_paging.dart';
+import 'package:simplex_flutter/simplex_query.dart';
+import 'package:simplex_flutter/simplex_ui.dart';
 
 import '../data/post_model.dart';
 import '../data/post_remote_source.dart';

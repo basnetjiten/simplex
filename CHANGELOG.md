@@ -1,5 +1,8 @@
-## Unreleased
+## 0.1.0
 
+* Breaking: the package is now published on pub.dev as `simplex_flutter`. Replace `package:simplex/` imports with `package:simplex_flutter/` and depend on `simplex_flutter: ^0.1.0`.
+* Feat: `package:simplex_flutter/simplex_flutter.dart` exports every entry point.
+* Chore: tested on Flutter 3.50.3 with the latest dependency versions the constraints allow; the example app's iOS deployment target is now 15.0.
 * Feat: add `SimplexTextField`, a customizable `TextField` with OFTA, IFTA, NTCH and HINT label styles. IFTA is the default; the widget is exported from `simplex_ui.dart`.
 * Chore: align `cached_network_image` and `shimmer` with standalone `material_ui`, update `build_runner` to 2.17.2, constrain the `gql_exec` test dependency, and remove unused direct dependencies.
 * Breaking: require Flutter 3.50.3 and Dart 3.14.3; migrate Material widgets to `material_ui`. Apps consuming Simplex must migrate their own Material imports and add `material_ui` to keep widget and theme types compatible. See the README for details.

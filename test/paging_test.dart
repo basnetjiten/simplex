@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:simplex/simplex_helpers.dart';
-import 'package:simplex/simplex_paging.dart';
+import 'package:simplex_flutter/simplex_helpers.dart';
+import 'package:simplex_flutter/simplex_paging.dart';
 
 class _Item {
   const _Item(this.id, this.name);

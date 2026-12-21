@@ -4,8 +4,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:simplex/simplex_base.dart';
-import 'package:simplex/simplex_errors.dart';
+import 'package:simplex_flutter/simplex_base.dart';
+import 'package:simplex_flutter/simplex_errors.dart';
 
 /// Answers every request with a fixed status and body, or throws [error].
 class _StubAdapter implements HttpClientAdapter {

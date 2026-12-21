@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:simplex/simplex_paging.dart';
-import 'package:simplex/simplex_ui.dart';
+import 'package:simplex_flutter/simplex_paging.dart';
+import 'package:simplex_flutter/simplex_ui.dart';
 
 import '../data/country_model.dart';
 import '../data/country_remote_source.dart';

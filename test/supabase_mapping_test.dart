@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:simplex/simplex_base.dart';
-import 'package:simplex/simplex_core.dart';
-import 'package:simplex/simplex_errors.dart';
-import 'package:simplex/simplex_extensions.dart';
+import 'package:simplex_flutter/simplex_base.dart';
+import 'package:simplex_flutter/simplex_core.dart';
+import 'package:simplex_flutter/simplex_errors.dart';
+import 'package:simplex_flutter/simplex_extensions.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show
         AuthException,

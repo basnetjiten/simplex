@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:simplex/simplex_paging.dart';
-import 'package:simplex/simplex_typedefs.dart';
+import 'package:simplex_flutter/simplex_paging.dart';
+import 'package:simplex_flutter/simplex_typedefs.dart';
 
 /// Returns `['<tag>-p<page>']` and a next key until page 3.
 PagingFetchFn<int, String> _pages(String tag, List<int> calls) =>

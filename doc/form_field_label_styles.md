@@ -63,7 +63,7 @@ IFTA is the default. Set `labelStyle` to select another placement:
 
 ```dart
 import 'package:material_ui/material_ui.dart';
-import 'package:simplex/simplex_ui.dart';
+import 'package:simplex_flutter/simplex_ui.dart';
 
 SimplexTextField(
   labelText: 'Email address',

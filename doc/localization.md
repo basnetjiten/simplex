@@ -100,7 +100,7 @@ change.
 
 ```dart
 import 'package:flutter/material.dart';
-import 'package:simplex/simplex_localizations.dart';
+import 'package:simplex_flutter/simplex_localizations.dart';
 
 import 'l10n/generated/app_localizations.dart';
 

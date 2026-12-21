@@ -9,7 +9,7 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart'
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:simplex/simplex_ui.dart';
+import 'package:simplex_flutter/simplex_ui.dart';
 
 /// A cache manager whose file stream the test provides.
 class _FakeCacheManager implements BaseCacheManager {

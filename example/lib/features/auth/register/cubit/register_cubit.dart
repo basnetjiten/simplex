@@ -1,5 +1,5 @@
-import 'package:simplex/simplex_base.dart';
-import 'package:simplex/simplex_forms.dart';
+import 'package:simplex_flutter/simplex_base.dart';
+import 'package:simplex_flutter/simplex_forms.dart';
 
 import 'register_state.dart';
 

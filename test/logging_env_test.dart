@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:logger/logger.dart';
-import 'package:simplex/simplex_base.dart';
-import 'package:simplex/simplex_logging.dart';
+import 'package:simplex_flutter/simplex_base.dart';
+import 'package:simplex_flutter/simplex_logging.dart';
 
 class _LogEverything extends LogFilter {
   @override

@@ -1,6 +1,6 @@
 import 'package:fpdart/fpdart.dart';
-import 'package:simplex/simplex_base.dart';
-import 'package:simplex/simplex_errors.dart';
+import 'package:simplex_flutter/simplex_base.dart';
+import 'package:simplex_flutter/simplex_errors.dart';
 
 import 'todo_model.dart';
 import 'todo_supabase_source.dart';

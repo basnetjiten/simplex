@@ -1,5 +1,5 @@
-import 'package:simplex/simplex_base.dart';
-import 'package:simplex/simplex_typedefs.dart';
+import 'package:simplex_flutter/simplex_base.dart';
+import 'package:simplex_flutter/simplex_typedefs.dart';
 
 import 'post_model.dart';
 import 'post_remote_source.dart';
