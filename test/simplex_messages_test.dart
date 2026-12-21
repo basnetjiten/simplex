@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:simplex/simplex_localizations.dart';
+import 'package:simplex_flutter/simplex_localizations.dart';
 
 void main() {
   setUp(SimplexMessages.reset);

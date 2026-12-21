@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:simplex/simplex_forms.dart';
+import 'package:simplex_flutter/simplex_forms.dart';
 
 String? _required(String value) => value.isEmpty ? 'Required' : null;
 

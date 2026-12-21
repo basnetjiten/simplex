@@ -1,7 +1,14 @@
-name: simplex
-description: "Reusable Flutter text fields, forms, BLoC, networking, and image utilities"
-version: 0.0.9
-homepage: https://github.com/basnetjiten/simple_form_field
+name: simplex_flutter
+description: "Reusable Flutter text fields, forms, BLoC base classes, REST/GraphQL/Supabase networking, pagination and image utilities."
+version: 0.1.0
+repository: https://github.com/basnetjiten/simplex
+issue_tracker: https://github.com/basnetjiten/simplex/issues
+topics:
+  - bloc
+  - forms
+  - networking
+  - pagination
+  - graphql
 
 environment:
   sdk: ">=3.14.3 <4.0.0"

@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:simplex/simplex_base.dart';
+import 'package:simplex_flutter/simplex_base.dart';
 
 import 'app/app.dart';
 import 'core/constants/app_constants.dart';

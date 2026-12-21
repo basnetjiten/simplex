@@ -95,7 +95,7 @@ await handleAPICall<Order>(
 Simplex keeps backend-provided error messages as returned by the server. Its
 own fallback messages (for example, when a response has no message) default to
 English and can be resolved through the app's active localization at runtime.
-The [localization setup guide](docs/localization.md) includes the app's Flutter
+The [localization setup guide](doc/localization.md) includes the app's Flutter
 localization configuration, the complete English ARB catalog, and an
 exhaustive mapping for every Simplex message key.
 
@@ -135,7 +135,7 @@ final emailField = Field<String>(value: '').validate([
 
 ```dart
 import 'package:material_ui/material_ui.dart';
-import 'package:simplex/simplex_ui.dart';
+import 'package:simplex_flutter/simplex_ui.dart';
 
 SimplexTextField(
   labelText: 'Email address',
@@ -155,14 +155,14 @@ Choose a label style with `labelStyle`:
 
 Pass an `InputDecoration` through `inputDecoration` for other Material decoration settings. Explicit `SimplexTextField` properties, such as `labelText`, `hintText`, and border options, take precedence over matching values in that decoration.
 
-See the [developer guide to field label styles](docs/form_field_label_styles.md) for the behavior and naming standard.
+See the [developer guide to field label styles](doc/form_field_label_styles.md) for the behavior and naming standard.
 
 ### 6. Logging
 `SimplexAppLogger` writes everything the package logs. Replace its logger to change the printer, the output or the level, for example in release builds or in tests:
 
 ```dart
 import 'package:logger/logger.dart';
-import 'package:simplex/simplex_logging.dart';
+import 'package:simplex_flutter/simplex_logging.dart';
 
 SimplexAppLogger.logger = Logger(
   level: Level.warning,
@@ -203,8 +203,7 @@ Add the package to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  simplex:
-    git: https://github.com/basnetjiten/simplex.git
+  simplex_flutter: ^0.1.0
 ```
 
 ### Code Generation

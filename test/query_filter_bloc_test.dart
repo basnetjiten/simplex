@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:simplex/simplex_query.dart';
+import 'package:simplex_flutter/simplex_query.dart';
 
 void main() {
   const Duration debounce = Duration(milliseconds: 20);

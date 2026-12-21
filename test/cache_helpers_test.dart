@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:simplex/simplex_helpers.dart';
+import 'package:simplex_flutter/simplex_helpers.dart';
 
 class _Holder with CubitCacheMixin {}
 

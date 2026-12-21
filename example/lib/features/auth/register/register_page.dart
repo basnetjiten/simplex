@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:simplex/simplex_forms.dart';
-import 'package:simplex/simplex_ui.dart';
+import 'package:simplex_flutter/simplex_forms.dart';
+import 'package:simplex_flutter/simplex_ui.dart';
 
 import 'cubit/register_cubit.dart';
 import 'cubit/register_state.dart';
