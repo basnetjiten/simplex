@@ -16,10 +16,8 @@ migrate_working_dir/
 *.iws
 .idea/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
+# Editor settings are personal.
+.vscode/
 
 # Flutter/Dart/Pub related
 # Libraries should not include pubspec.lock, per https://dart.dev/guides/libraries/private-files#pubspeclock.
@@ -27,3 +25,13 @@ migrate_working_dir/
 **/doc/api/
 .dart_tool/
 build/
+
+# Written by `flutter pub get` with absolute paths of this machine.
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# `flutter test --coverage` output.
+coverage/
+
+# FVM Version Cache
+.fvm/

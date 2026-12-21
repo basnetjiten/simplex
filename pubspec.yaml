@@ -1,65 +1,54 @@
 name: simplex
-description: "Wrapper around TextFormField, Bloc and CachedNetworkImage and SVG images"
-version: 0.0.7
+description: "Reusable Flutter text fields, forms, BLoC, networking, and image utilities"
+version: 0.0.9
 homepage: https://github.com/basnetjiten/simple_form_field
 
 environment:
-  sdk: ">=3.8.0 <4.0.0"
+  sdk: ">=3.14.3 <4.0.0"
+  flutter: ">=3.50.3"
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
   freezed_annotation: ^3.1.0
 
-  #Gradient UI
-  gradient_borders: ^1.0.2
-  simple_gradient_text: ^1.4.0
+  # Data and models.
+  json_annotation: ^4.12.0
 
-  #data models
-  json_annotation: ^4.9.0
-  equatable: ^2.0.8
-
-  #state management
+  # State management.
   bloc: ^9.2.0
   flutter_bloc: ^9.1.1
-  bloc_concurrency: ^0.3.0
 
-  #Utils
+  # Utilities.
   logger: ^2.7.0
   fpdart: ^1.2.0
   intl: ^0.20.2
-
-  #functional
   rxdart: ^0.28.0
 
-
-  #UI/UX
+  # UI.
   flutter_svg: ^2.2.4
-  cached_network_image: 3.4.1
-  shimmer: 3.0.0
+  cached_network_image: ^4.1.2
+  flutter_cache_manager: ^3.4.5
+  shimmer: ^4.0.0
 
-  #networks
+  # Networking.
   ferry: ^0.16.1+2
-  pretty_dio_logger: ^1.4.0
-  dio: ^5.9.2
-  gql_dio_link: ^2.0.0
-
-  # Session and Storage
-  hive_local_storage: ^2.0.12
-  shared_preferences: ^2.5.5
-  flutter_secure_storage: ^10.0.0
+  dio: ^5.10.0
+  supabase_flutter: ^2.16.0
+  http: ^1.6.0
 
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  gql_exec: ^1.0.0+1 # GraphQL types imported directly by tests.
 
-  #generators
-  build_runner: ^2.7.1
-  json_serializable: ^6.11.0
-  freezed: ^3.2.0
-  ferry_generator: ^0.14.0-dev.1
+  # Code generation.
+  build_runner: ^2.17.2
+  json_serializable: ^6.15.2
+  freezed: ^4.0.3
 
 
 flutter:
