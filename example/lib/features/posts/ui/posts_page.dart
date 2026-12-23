@@ -7,6 +7,7 @@ import 'package:simplex_flutter/simplex_paging.dart';
 import 'package:simplex_flutter/simplex_query.dart';
 import 'package:simplex_flutter/simplex_ui.dart';
 
+import '../../../core/widgets/paged_list_view.dart';
 import '../data/post_model.dart';
 import '../data/post_remote_source.dart';
 import '../data/post_repository.dart';
@@ -29,10 +30,13 @@ class PostsPage extends StatelessWidget {
         BlocProvider<PagingCubit<int, PostModel>>(
           create: (_) => PagingCubit<int, PostModel>(
             initialKey: 1,
+            useCache: true,
+            cacheKey: 'posts',
+            itemId: (post) => '${post.id}',
             fetchFn: (page, search) async {
               final result = await repo.getPosts(page: page, search: search);
               return result.fold(
-                (error) => throw Exception(error.mapErrorMessage((m) => m)),
+                (error) => throw error.mapErrorMessage((m) => m),
                 (posts) => (posts, posts.length == 10 ? page + 1 : null),
               );
             },
@@ -54,25 +58,10 @@ class _PostsView extends StatefulWidget {
 }
 
 class _PostsViewState extends State<_PostsView> {
-  final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
 
   @override
-  void initState() {
-    super.initState();
-    _scrollController.addListener(_onScroll);
-  }
-
-  void _onScroll() {
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 200) {
-      context.read<PagingCubit<int, PostModel>>().fetchNext();
-    }
-  }
-
-  @override
   void dispose() {
-    _scrollController.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -144,65 +133,10 @@ class _PostsViewState extends State<_PostsView> {
           onPressed: () => _showCreatePostSheet(context),
           child: const Icon(Icons.add),
         ),
-        body:
-            BlocBuilder<
-              PagingCubit<int, PostModel>,
-              PagingState<int, PostModel>
-            >(
-              builder: (context, state) {
-                if (state.isLoading && state.items.isEmpty) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-
-                if (state.error != null && state.items.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.error_outline,
-                          size: 64,
-                          color: Colors.red,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          state.error?.toString() ?? 'Something went wrong',
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 16),
-                        ElevatedButton(
-                          onPressed: () => context
-                              .read<PagingCubit<int, PostModel>>()
-                              .refresh(),
-                          child: const Text('Retry'),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-
-                return RefreshIndicator(
-                  onRefresh: () =>
-                      context.read<PagingCubit<int, PostModel>>().refresh(),
-                  child: ListView.builder(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.all(12),
-                    itemCount: state.items.length + (state.hasNextPage ? 1 : 0),
-                    itemBuilder: (context, index) {
-                      if (index >= state.items.length) {
-                        return const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Center(child: CircularProgressIndicator()),
-                        );
-                      }
-
-                      final post = state.items[index];
-                      return _PostCard(post: post);
-                    },
-                  ),
-                );
-              },
-            ),
+        body: PagedListView<int, PostModel>(
+          emptyText: 'No posts found.',
+          itemBuilder: (context, post) => _PostCard(post: post),
+        ),
       ),
     );
   }

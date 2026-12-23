@@ -25,20 +25,32 @@ class SupabaseDemoCubit extends SimplexCubit<SupabaseDemoState> {
     );
   }
 
-  Future<void> toggleTodo(TodoModel todo) async {
+  /// Returns the updated todo, or null when the call fails.
+  Future<TodoModel?> toggleTodo(TodoModel todo) async {
+    TodoModel? updated;
     await handleAPICall<TodoModel>(
       call: _repository.toggleTodo(todo),
-      onSuccess: (updatedTodo) => state,
+      onSuccess: (updatedTodo) {
+        updated = updatedTodo;
+        return state;
+      },
       onFailure: (error) => state,
     );
+    return updated;
   }
 
-  Future<void> deleteTodo(int id) async {
+  /// Returns whether the todo was deleted.
+  Future<bool> deleteTodo(int id) async {
+    bool deleted = false;
     await handleAPICall<void>(
       call: _repository.deleteTodo(id),
-      onSuccess: (_) => state,
+      onSuccess: (_) {
+        deleted = true;
+        return state;
+      },
       onFailure: (error) => state,
     );
+    return deleted;
   }
 
   void resetCreateStatus() {

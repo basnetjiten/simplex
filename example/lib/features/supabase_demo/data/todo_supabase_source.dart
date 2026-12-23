@@ -5,27 +5,23 @@ import 'todo_model.dart';
 
 class TodoSupabaseSource extends SimplexSupabaseRemoteSource {
   static const _table = 'todos';
+  static const pageSize = 20;
 
   TodoSupabaseSource() : super(Supabase.instance.client);
 
   Future<List<TodoModel>> getTodos({required int page, String? search}) async {
     return executeSupabaseCall(() async {
-      var query = supabaseClient
-          .from(_table)
-          .select()
-          .order('created_at', ascending: false);
+      var query = supabaseClient.from(_table).select();
+      if (search != null && search.isNotEmpty) {
+        query = query.ilike('title', '%$search%');
+      }
 
-      final response = await query.range(page * 20, (page + 1) * 20 - 1);
-      final todos = (response as List)
+      final response = await query
+          .order('created_at', ascending: false)
+          .range(page * pageSize, (page + 1) * pageSize - 1);
+      return (response as List)
           .map((e) => TodoModel.fromJson(e as Map<String, dynamic>))
           .toList();
-
-      if (search != null && search.isNotEmpty) {
-        return todos
-            .where((t) => t.title.toLowerCase().contains(search.toLowerCase()))
-            .toList();
-      }
-      return todos;
     });
   }
 

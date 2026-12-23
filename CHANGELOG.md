@@ -1,3 +1,12 @@
+## Unreleased
+
+* Feat: `PagingCubit(itemId:)` skips the items of a next page that are already in the list, such as rows pushed down by a new one.
+* Feat: with `useCache`, clearing the search in `PagingCubit` shows the cached first page while the list reloads.
+* Fix: `prependItem`, `updateItem` and `deleteItem` change the cached first page too. Before, a reopened list showed the old items until it reloaded.
+* Fix: `PagingCubit.fetchNext` loads the next page after an empty page that has a next key, instead of the first page again.
+* Fix: an item added before the first load no longer stops `PagingCubit.fetchNext` from loading.
+* Fix: `fetchNext`, `refresh` and `changeSearch` do nothing on a closed `PagingCubit`, instead of throwing.
+
 ## 0.1.0
 
 * Breaking: the package is now published on pub.dev as `simplex_flutter`. Replace `package:simplex/` imports with `package:simplex_flutter/` and depend on `simplex_flutter: ^0.1.0`.

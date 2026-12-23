@@ -151,6 +151,7 @@ final pagingCubit = PagingCubit<int, MyItemModel>(
   initialKey: 1,
   cacheKey: 'MyUniqueList', // Optional; defaults to the cubit type. Set it when two lists share a type.
   useCache: true,
+  itemId: (MyItemModel item) => item.id, // Optional; skips rows that a later page repeats.
   fetchFn: (int pageKey, String? searchKeyword) async {
     // 2. Fetch from repository
     final response = await repository.fetchItems(page: pageKey, search: searchKeyword);
@@ -174,6 +175,14 @@ The cubit also allows for local state mutation directly without needing network 
 - `pagingCubit.appendItem(item)`
 - `pagingCubit.updateItem(id: '123', updatedItem: item, getId: (i) => i.id)`
 - `pagingCubit.deleteItem(id: '123', getId: (i) => i.id)`
+
+With `useCache`, `prependItem`, `updateItem` and `deleteItem` change the cached first page too.
+
+### Sharing and caching rules
+- Create one cubit per list, never one for the whole app. To use the same list on another page, pass it with `BlocProvider.value`.
+- Render lists with one generic widget that reads the nearest `PagingCubit<K, T>`; see `example/lib/core/widgets/paged_list_view.dart`.
+- When `fetchFn` applies a filter, use one cubit and one `cacheKey` per filter.
+- Call `CubitCacheStoreHelper.clearAll()` on sign-out.
 
 > [!TIP]
 > Use **Subclassing** only when you need to add custom methods (e.g. `upvote()`). For simple lists, **Direct Instantiation** with a `cacheKey` is preferred to reduce boilerplate.
