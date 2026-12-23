@@ -8,6 +8,7 @@
 * Fix: `PagingCubit.fetchNext` loads the next page after an empty page that has a next key, instead of the first page again.
 * Fix: an item added before the first load no longer stops `PagingCubit.fetchNext` from loading.
 * Fix: `fetchNext`, `refresh` and `changeSearch` do nothing on a closed `PagingCubit`, instead of throwing.
+* Docs: shorter README with a quick start you can paste and run, and new guides in `doc/` for networking, errors and sessions, pagination, forms and migration.
 
 ## 0.1.0
 
