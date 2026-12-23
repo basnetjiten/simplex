@@ -2,6 +2,8 @@
 
 * Feat: `PagingCubit(itemId:)` skips the items of a next page that are already in the list, such as rows pushed down by a new one.
 * Feat: with `useCache`, clearing the search in `PagingCubit` shows the cached first page while the list reloads.
+* Fix: GraphQL calls send an auth event for every 401, 403 and expired session, as REST calls do. Before, only an error with `extensions.response` did. Now `extensions.originalError` (NestJS, since `@nestjs/apollo` 11.0.2), the Apollo codes `UNAUTHENTICATED` and `FORBIDDEN`, an HTTP 401 or 403, and an `ApiException` from a Dio interceptor (such as a failed token refresh) do too. Pass `notifyAuthErrors: false` to GraphQL sign-in calls; see `doc/migration.md`.
+* Fix: a GraphQL timeout is `ApiException.timeOut`, and a GraphQL call that fails with an HTTP error keeps the server's message and code. Before, both were a "Server Error" without a code.
 * Fix: `prependItem`, `updateItem` and `deleteItem` change the cached first page too. Before, a reopened list showed the old items until it reloaded.
 * Fix: `PagingCubit.fetchNext` loads the next page after an empty page that has a next key, instead of the first page again.
 * Fix: an item added before the first load no longer stops `PagingCubit.fetchNext` from loading.

@@ -50,7 +50,10 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  gql_exec: ^1.0.0+1 # GraphQL types imported directly by tests.
+  # GraphQL types, and the link that runs GraphQL tests over a stubbed Dio.
+  gql: ^1.0.1
+  gql_dio_link: ^2.0.0
+  gql_exec: ^1.0.0+1
 
   # Code generation.
   build_runner: ^2.17.2
