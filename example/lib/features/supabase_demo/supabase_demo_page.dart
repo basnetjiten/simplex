@@ -3,36 +3,44 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:simplex_flutter/simplex_extensions.dart';
 import 'package:simplex_flutter/simplex_forms.dart';
 import 'package:simplex_flutter/simplex_paging.dart';
+import 'package:simplex_flutter/simplex_query.dart';
 import 'package:simplex_flutter/simplex_ui.dart';
 
+import '../../core/widgets/paged_list_view.dart';
 import 'cubit/supabase_demo_cubit.dart';
 import 'cubit/supabase_demo_state.dart';
 import 'data/todo_model.dart';
 import 'data/todo_repository.dart';
 import 'data/todo_supabase_source.dart';
 
+String _todoId(TodoModel todo) => '${todo.id}';
+
 class SupabaseDemoPage extends StatelessWidget {
   const SupabaseDemoPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final repo = TodoRepository(TodoSupabaseSource());
+
     return MultiBlocProvider(
       providers: [
-        BlocProvider<SupabaseDemoCubit>(
-          create: (_) =>
-              SupabaseDemoCubit(TodoRepository(TodoSupabaseSource())),
-        ),
+        BlocProvider<SupabaseDemoCubit>(create: (_) => SupabaseDemoCubit(repo)),
+        BlocProvider<QueryFilterBloc>(create: (_) => QueryFilterBloc()),
         BlocProvider<PagingCubit<int, TodoModel>>(
           create: (_) => PagingCubit<int, TodoModel>(
             initialKey: 0,
+            useCache: true,
+            cacheKey: 'todos',
+            itemId: _todoId,
             fetchFn: (page, search) async {
-              final repo = TodoRepository(TodoSupabaseSource());
               final result = await repo.getTodos(page: page, search: search);
               return result.fold(
-                (error) => throw Exception(
-                  error.mapErrorMessage((String message) => message),
+                (error) =>
+                    throw error.mapErrorMessage((String message) => message),
+                (todos) => (
+                  todos,
+                  todos.length == TodoSupabaseSource.pageSize ? page + 1 : null,
                 ),
-                (todos) => (todos, todos.length >= 20 ? page + 1 : null),
               );
             },
           )..fetchNext(),
@@ -51,33 +59,43 @@ class _SupabaseDemoView extends StatefulWidget {
 }
 
 class _SupabaseDemoViewState extends State<_SupabaseDemoView> {
-  final _scrollController = ScrollController();
   final _searchController = TextEditingController();
 
   @override
-  void initState() {
-    super.initState();
-    _scrollController.addListener(_onScroll);
-  }
-
-  void _onScroll() {
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 200) {
-      context.read<PagingCubit<int, TodoModel>>().fetchNext();
-    }
-  }
-
-  @override
   void dispose() {
-    _scrollController.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _toggle(TodoModel todo) async {
+    final updated = await context.read<SupabaseDemoCubit>().toggleTodo(todo);
+    if (updated == null || !mounted) return;
+    context.read<PagingCubit<int, TodoModel>>().updateItem(
+      id: _todoId(todo),
+      updatedItem: updated,
+      getId: _todoId,
+    );
+  }
+
+  Future<void> _delete(TodoModel todo) async {
+    final deleted = await context.read<SupabaseDemoCubit>().deleteTodo(
+      todo.id!,
+    );
+    if (!deleted || !mounted) return;
+    context.read<PagingCubit<int, TodoModel>>().deleteItem(
+      id: _todoId(todo),
+      getId: _todoId,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocListener(
       listeners: [
+        BlocListener<QueryFilterBloc, QueryFilterState>(
+          listener: (ctx, state) =>
+              ctx.read<PagingCubit<int, TodoModel>>().changeSearch(state.query),
+        ),
         BlocListener<SupabaseDemoCubit, SupabaseDemoState>(
           listener: (ctx, state) {
             state.createStatus.maybeWhen(
@@ -135,8 +153,8 @@ class _SupabaseDemoViewState extends State<_SupabaseDemoView> {
                             onPressed: () {
                               _searchController.clear();
                               context
-                                  .read<PagingCubit<int, TodoModel>>()
-                                  .changeSearch(null);
+                                  .read<QueryFilterBloc>()
+                                  .onSearchOrFilterChange(null);
                             },
                           ),
                   ),
@@ -146,8 +164,8 @@ class _SupabaseDemoViewState extends State<_SupabaseDemoView> {
                   ),
                 ),
                 onChanged: (value) {
-                  context.read<PagingCubit<int, TodoModel>>().changeSearch(
-                    value.trim().isEmpty ? null : value.trim(),
+                  context.read<QueryFilterBloc>().onSearchOrFilterChange(
+                    value.trim(),
                   );
                 },
               ),
@@ -158,72 +176,14 @@ class _SupabaseDemoViewState extends State<_SupabaseDemoView> {
           onPressed: () => _showCreateTodoSheet(context),
           child: const Icon(Icons.add),
         ),
-        body:
-            BlocBuilder<
-              PagingCubit<int, TodoModel>,
-              PagingState<int, TodoModel>
-            >(
-              builder: (context, state) {
-                if (state.isLoading && state.items.isEmpty) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-
-                if (state.error != null && state.items.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.error_outline,
-                          size: 64,
-                          color: Colors.red,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          state.error?.toString() ?? 'Something went wrong',
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 16),
-                        ElevatedButton(
-                          onPressed: () => context
-                              .read<PagingCubit<int, TodoModel>>()
-                              .refresh(),
-                          child: const Text('Retry'),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-
-                return RefreshIndicator(
-                  onRefresh: () =>
-                      context.read<PagingCubit<int, TodoModel>>().refresh(),
-                  child: ListView.builder(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.all(12),
-                    itemCount: state.items.length + (state.hasNextPage ? 1 : 0),
-                    itemBuilder: (context, index) {
-                      if (index >= state.items.length) {
-                        return const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Center(child: CircularProgressIndicator()),
-                        );
-                      }
-
-                      final todo = state.items[index];
-                      return _TodoCard(
-                        todo: todo,
-                        onToggle: () =>
-                            context.read<SupabaseDemoCubit>().toggleTodo(todo),
-                        onDelete: () => context
-                            .read<SupabaseDemoCubit>()
-                            .deleteTodo(todo.id!),
-                      );
-                    },
-                  ),
-                );
-              },
-            ),
+        body: PagedListView<int, TodoModel>(
+          emptyText: 'No todos found.',
+          itemBuilder: (context, todo) => _TodoCard(
+            todo: todo,
+            onToggle: () => _toggle(todo),
+            onDelete: () => _delete(todo),
+          ),
+        ),
       ),
     );
   }
