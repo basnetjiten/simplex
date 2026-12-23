@@ -78,6 +78,8 @@ If a session expires or is invalidated server-side, the app reacts in two ways:
 
 The Dio `AuthInterceptor` only refreshes and retries. When the refresh fails it passes the error on (or rejects with `ApiException.sessionExpiredException` as the `DioException.error`) and does not publish an event itself, so each failed call produces exactly one event.
 
+A GraphQL server usually sends a 401 inside an HTTP 200 answer, so Dio's `onError` never sees it. `getValidAccessToken()` covers an expired token by refreshing it before the request. For a token that the server rejects earlier, turn the answer into a 401 in `onResponse`, as the interceptor in `doc/networking.md` does.
+
 Calls where a 401/403 is an expected answer, such as sign-in with a wrong password, pass `notifyAuthErrors: false` to `executeRestApiCall`, `executeGraphqlApiCall` or `executeSupabaseCall`.
 
 `AuthEvent.code` is the backend error code. The listener signs out on a 401, and on a 403 only for codes that mean the account is blocked. Other 403s, such as `EMAIL_NOT_VERIFIED`, are handled by the feature that made the call.
@@ -132,6 +134,8 @@ if (response.hasErrors) {
   throw response.toGraphqlApiException(); 
 }
 ```
+
+A 401 or 403 is read from the first GraphQL error, in this order: `extensions.response.statusCode` or `extensions.originalError.statusCode` (NestJS), `extensions.code` (`UNAUTHENTICATED`, `FORBIDDEN`), then the HTTP status of the answer. With an HTTP error status, Ferry leaves `graphqlErrors` empty and puts the answer in `linkException`. An `ApiException` that a Dio interceptor rejects with is thrown unchanged, as for REST.
 
 ---
 
@@ -192,4 +196,5 @@ With `useCache`, `prependItem`, `updateItem` and `deleteItem` change the cached 
 - `flutter test` runs the suite. `flutter test --coverage` writes `coverage/lcov.info`, which git ignores.
 - Regenerate Freezed and JSON code with `dart run build_runner build`.
 - Tests use small hand-written fakes instead of a mocking library: a Dio `HttpClientAdapter` stub, a ferry `Client` fake, `MockClient` from `package:http/testing.dart`, and a fake `BaseCacheManager` for images. Log output can be captured by assigning `SimplexAppLogger.logger`.
+- Test GraphQL errors through a real ferry `Client` on a `DioLink` over the Dio stub, as `_HttpSource` does in `test/graphql_remote_source_test.dart`. An `OperationResponse` built by hand hides where Ferry puts an HTTP error.
 - `example/` is a consumer of the public API. After an API change run `flutter analyze` and `flutter test` there too.
