@@ -1,6 +1,6 @@
 name: simplex_flutter
 description: "Reusable Flutter text fields, forms, BLoC base classes, REST/GraphQL/Supabase networking, pagination and image utilities."
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/basnetjiten/simplex
 issue_tracker: https://github.com/basnetjiten/simplex/issues
 topics:
@@ -50,7 +50,10 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  gql_exec: ^1.0.0+1 # GraphQL types imported directly by tests.
+  # GraphQL types, and the link that runs GraphQL tests over a stubbed Dio.
+  gql: ^1.0.1
+  gql_dio_link: ^2.0.0
+  gql_exec: ^1.0.0+1
 
   # Code generation.
   build_runner: ^2.17.2

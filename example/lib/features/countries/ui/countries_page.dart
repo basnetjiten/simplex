@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:simplex_flutter/simplex_extensions.dart';
 import 'package:simplex_flutter/simplex_paging.dart';
 import 'package:simplex_flutter/simplex_ui.dart';
 
@@ -19,8 +20,10 @@ class CountriesPage extends StatelessWidget {
         initialKey: 1,
         fetchFn: (page, search) async {
           final result = await repo.getCountries(search: search);
-          final items = result.getOrElse((_) => []);
-          return (items, null); // all in one page, no next key
+          return result.fold(
+            (error) => throw error.mapErrorMessage((message) => message),
+            (items) => (items, null), // all in one page, no next key
+          );
         },
       )..fetchNext(),
       child: const _CountriesBody(),
