@@ -1,6 +1,6 @@
 name: simplex_flutter
 description: "Reusable Flutter text fields, forms, BLoC base classes, REST/GraphQL/Supabase networking, pagination and image utilities."
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/basnetjiten/simplex
 issue_tracker: https://github.com/basnetjiten/simplex/issues
 topics:

@@ -88,7 +88,7 @@ Calls where a 401/403 is an expected answer, such as sign-in with a wrong passwo
 `ApiException` and `AppError` keep the backend's machine-readable code; read it with `error.code`. A cubit that needs a different state per code uses `handleAPICall(onError: (AppError error) => ...)` and switches on `error.code`, never on the message text.
 
 ### `AppAuthErrorCubit` & Global Logout
-The `AppAuthErrorCubit` listens to the event bus and updates its state. The `app.dart` listener then handles navigation:
+The `AppAuthErrorCubit` listens to the event bus and updates its state. A cubit ignores a state that equals its current one, so emit `initial()` before each error state. Otherwise the same error signs the user out only once until the app restarts. The `app.dart` listener then handles navigation:
 
 ```dart
 BlocListener<AppAuthErrorCubit, AppAuthErrorState>(

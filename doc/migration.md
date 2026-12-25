@@ -1,6 +1,6 @@
 # Migration
 
-## 0.1.0 to the next release
+## 0.1.0 to 0.2.0
 
 GraphQL calls now send an event on `SimplexAuthEventBus` for every 401 and 403, in
 [whichever form](networking.md#graphql-errors) the server sends it. Before, only errors with

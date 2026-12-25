@@ -154,6 +154,9 @@ class SessionCubit extends Cubit<SessionStatus> {
   // Codes that mean the account itself is blocked.
   static const Set<String> _blockedCodes = <String>{'ACCOUNT_LOCKED', 'ACCOUNT_DISABLED'};
 
+  /// Call this after every sign-in. Without it, the next expired session is ignored.
+  void signedIn() => emit(SessionStatus.signedIn);
+
   Future<void> _onAuthEvent(AuthEvent event) async {
     final bool shouldSignOut = switch (event.type) {
       AuthErrorType.unAuthenticated || AuthErrorType.sessionExpired => true,

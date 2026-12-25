@@ -40,7 +40,7 @@ Add it to your `pubspec.yaml`, together with the packages your own code imports:
 
 ```yaml
 dependencies:
-  simplex_flutter: ^0.1.0
+  simplex_flutter: ^0.2.0
   flutter_bloc: ^9.1.1
   fpdart: ^1.2.0       # Either
   material_ui: ^1.14.0
