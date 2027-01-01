@@ -1,219 +1,571 @@
-# Simplex
+# simplex_flutter
 
-**Simplex** is a lightweight, standardized Flutter framework designed to accelerate development by providing robust base classes for BLoC/Cubit, advanced form management, and reusable utility modules.
+[![pub package](https://img.shields.io/pub/v/simplex_flutter.svg)](https://pub.dev/packages/simplex_flutter)
+[![pub points](https://img.shields.io/pub/points/simplex_flutter)](https://pub.dev/packages/simplex_flutter/score)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Simplex requires Flutter 3.50.3 or later and Dart 3.14.3 or later. Its Material widgets use the standalone `material_ui` package. Apps upgrading to this version must migrate their Material imports to `package:material_ui/material_ui.dart` so their widget types and themes match Simplex.
+Building blocks for Flutter apps that talk to a backend: one consistent path from the network to the
+screen, whether the backend is REST, GraphQL or Supabase.
 
----
+You write the request and the state. Simplex handles the errors, the loading state, the pagination
+and the expired sessions in between.
 
-## 🌟 Why Simplex?
+## Features
 
-Developing Flutter applications often involves repetitive boilerplate for state management, API integration, and form handling. **Simplex** aims to solve this by:
-- **Reducing Boilerplate**: Base classes handle common tasks like loading states and error mapping.
-- **Enforcing Consistency**: Provides a structured way to handle API responses and domain errors.
-- **Improving DX**: Built-in caching, debounced searching, and simplified UI components.
-- **Type Safety**: Leverages `freezed` and generics to ensure robust state transitions.
+- **Three clients, one error type.** REST (Dio), GraphQL (Ferry) and Supabase calls all fail with a typed `ApiException`.
+- **Repositories that don't throw.** They return `Either<AppError, T>`, ready for your state layer.
+- **Cubits and blocs that don't get stuck.** `handleAPICall` always ends in a success or a failure state.
+- **Pagination.** Infinite lists with search, retry, local edits and first-page caching.
+- **Session handling.** One stream reports 401, 403 and expired sessions from every client.
+- **Forms and UI.** Validated fields, styled text fields, cached images and debounced search.
 
----
+## Contents
 
-## 🚀 Core Features
+- [Getting started](#getting-started)
+- [Quick start](#quick-start)
+- [How it works](#how-it-works)
+- [Usage](#usage): [remote sources](#remote-sources), [error handling](#error-handling),
+  [sessions](#sessions), [pagination](#pagination), [search](#search), [forms](#forms),
+  [widgets](#widgets), [configuration](#configuration)
+- [Guides](#guides)
+- [Example app](#example-app)
+- [Contributing](#contributing)
 
--   **Standardized BLoC Architecture**: Inherit from `SimplexBloc` or `SimplexCubit` to handle API calls with built-in error mapping.
--   **Enhanced Pagination**: `PagingCubit` with support for infinite scrolling, debounced search, and **first-page caching**.
--   **Advanced Form Handling**: `Field<T>` with multiple validator support and `SimplexFormField` for consistent UI.
--   **Data Layer Abstraction**: Base classes for `RemoteSource` and `Repository` with automatic error conversion.
--   **Authentication Event Bus**: One stream for 401, 403 and session-expired errors from REST, GraphQL and Supabase calls.
--   **Caching & Logging**: Simple mixins for Cubit state caching and a standardized logging system.
+## Getting started
 
----
+Simplex needs Flutter 3.50.3 and Dart 3.14.3 or later. It runs on Android, iOS, macOS, Windows and
+Linux, but not on the web.
 
-## 🏗 Architecture Layers
+Add it to your `pubspec.yaml`, together with the packages your own code imports:
 
-### 1. Data Layer (`RemoteSource` & `Repository`)
-Simplex provides a clean separation between raw API calls and domain logic.
+```yaml
+dependencies:
+  simplex_flutter: ^0.2.0
+  flutter_bloc: ^9.1.1
+  fpdart: ^1.2.0       # Either
+  material_ui: ^1.14.0
 
-#### **Remote Source**
-Extend `SimplexRestRemoteSource` (Dio), `SimplexGraphqlRemoteSource` (Ferry) or `SimplexSupabaseRemoteSource`.
+  # Only the clients you use:
+  dio: ^5.11.0              # REST
+  ferry: ^0.16.1            # GraphQL
+  supabase_flutter: ^2.18.0 # Supabase
+```
+
+Then import it:
 
 ```dart
-class UserRemoteSource extends SimplexRestRemoteSource {
-  UserRemoteSource(super.dio);
+import 'package:simplex_flutter/simplex_flutter.dart';
+```
 
-  Future<User> getUser(String id) => executeRestApiCall(
-        request: (Dio dio) => dio.get('/users/$id'),
-        onResponse: (dynamic data) => User.fromJson(data as Map<String, dynamic>),
+> [!IMPORTANT]
+> Simplex's widgets use the standalone [`material_ui`](https://pub.dev/packages/material_ui) package.
+> Import `package:material_ui/material_ui.dart` in your app instead of
+> `package:flutter/material.dart`, so that widget and theme types match.
+
+<details>
+<summary>Import only the parts you need</summary>
+
+| `package:simplex_flutter/...` | Contains |
+|---|---|
+| `simplex_base.dart` | Remote sources, `SimplexBaseRepository`, `SimplexCubit`, `SimplexBloc`, `SimplexSupabase`, `Env` |
+| `simplex_core.dart` | `SimplexAuthEventBus`, `AuthEvent`, `AuthErrorInterceptor` |
+| `simplex_errors.dart` | `ApiException`, `AppError`, `SocialAuthException` |
+| `simplex_extensions.dart` | `mapErrorMessage`, client error mappers, string and date helpers |
+| `simplex_forms.dart` | `Field`, `FormMixin`, `BlocStatus`, `ApiData` |
+| `simplex_helpers.dart` | `CubitCacheMixin`, `CubitCacheStoreHelper` |
+| `simplex_localizations.dart` | `SimplexMessages`, `SimplexMessageKey` |
+| `simplex_logging.dart` | `SimplexAppLogger` |
+| `simplex_paging.dart` | `PagingCubit`, `PagingState`, `PaginatedResponse` |
+| `simplex_query.dart` | `QueryFilterBloc` |
+| `simplex_typedefs.dart` | `EitherResponse`, `PagingFetchFn` |
+| `simplex_ui.dart` | `SimplexTextField`, `SimplexFormField`, `SimplexCachedNetworkImage`, `SimplexSvgImage` |
+
+</details>
+
+## Quick start
+
+This is a complete app that loads a to-do list from a public test API. Paste the five parts into
+`main.dart` in order, and run it.
+
+**1. Model**
+
+```dart
+import 'package:dio/dio.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:simplex_flutter/simplex_flutter.dart';
+
+class Todo {
+  const Todo({required this.id, required this.title, required this.completed});
+
+  factory Todo.fromJson(Map<String, dynamic> json) => Todo(
+        id: '${json['id']}',
+        title: json['title'] as String,
+        completed: json['completed'] as bool,
       );
 
-  // A 401 here means "wrong password", not "session lost": don't sign the user out.
-  Future<Session> signIn(SignInDto body) => executeRestApiCall(
-        request: (Dio dio) => dio.post('/auth/sign-in', data: body.toJson()),
-        onResponse: (dynamic data) => Session.fromJson(data as Map<String, dynamic>),
-        notifyAuthErrors: false,
+  final String id;
+  final String title;
+  final bool completed;
+}
+```
+
+**2. Remote source.** Makes the request and parses the response. Any failure becomes an `ApiException`.
+
+```dart
+class TodoRemoteSource extends SimplexRestRemoteSource {
+  TodoRemoteSource(super.dio);
+
+  static const int pageSize = 20;
+
+  Future<List<Todo>> getTodos({int page = 1, String? search}) => executeRestApiCall<List<Todo>>(
+        request: (Dio dio) => dio.get(
+          '/todos',
+          queryParameters: <String, dynamic>{
+            '_page': page,
+            '_limit': pageSize,
+            if (search != null && search.isNotEmpty) 'q': search,
+          },
+        ),
+        onResponse: (dynamic data) => <Todo>[
+          for (final dynamic json in data as List<dynamic>)
+            Todo.fromJson(json as Map<String, dynamic>),
+        ],
       );
 }
 ```
 
-REST calls:
-- Treat any 2xx as success (201 and 204 included).
-- Read the error message from `Message`, `message` (a string or a list), `error.message`, or RFC 7807 `detail`/`title`. A non-JSON error page falls back to a generic message.
-- Throw `ApiException` for everything, including parse errors inside `onResponse`.
-
-**Auth events.** A 401, a 403 or a session-expired error from any remote source is published on `SimplexAuthEventBus`, and the exception is still thrown. Listen once, app-wide:
+**3. Repository.** Returns `Either<AppError, List<Todo>>` instead of throwing.
 
 ```dart
-SimplexAuthEventBus.instance.events.listen((AuthEvent event) {
-  // event.type: unAuthenticated (401), forbidden (403) or sessionExpired
+class TodoRepository extends SimplexBaseRepository {
+  TodoRepository(this._source);
+
+  final TodoRemoteSource _source;
+
+  EitherResponse<List<Todo>> getTodos({int page = 1, String? search}) =>
+      processApiCall<List<Todo>, List<Todo>>(
+        call: _source.getTodos(page: page, search: search),
+        onSuccess: (List<Todo> todos) => todos,
+      );
+}
+```
+
+**4. Cubit.** Turns the result into a state.
+
+```dart
+class TodosState {
+  const TodosState({this.status = const BlocStatus.initial(), this.todos = const <Todo>[]});
+
+  final BlocStatus status;
+  final List<Todo> todos;
+}
+
+class TodosCubit extends SimplexCubit<TodosState> {
+  TodosCubit(this._repository) : super(const TodosState());
+
+  final TodoRepository _repository;
+
+  Future<void> load() async {
+    emit(const TodosState(status: BlocStatus.loading()));
+    await handleAPICall<List<Todo>>(
+      call: _repository.getTodos(),
+      onSuccess: (List<Todo> todos) =>
+          TodosState(status: const BlocStatus.success(), todos: todos),
+      onFailure: (String message) => TodosState(status: BlocStatus.error(error: message)),
+    );
+  }
+}
+```
+
+**5. Screen**
+
+```dart
+void main() {
+  final Dio dio = Dio(BaseOptions(baseUrl: 'https://jsonplaceholder.typicode.com'));
+  final TodoRepository repository = TodoRepository(TodoRemoteSource(dio));
+
+  runApp(
+    MaterialApp(
+      home: BlocProvider<TodosCubit>(
+        create: (_) => TodosCubit(repository)..load(),
+        child: const TodosPage(),
+      ),
+    ),
+  );
+}
+
+class TodosPage extends StatelessWidget {
+  const TodosPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('To-dos')),
+      body: BlocBuilder<TodosCubit, TodosState>(
+        builder: (BuildContext context, TodosState state) => state.status.maybeWhen(
+          success: (_) => ListView(
+            children: <Widget>[
+              for (final Todo todo in state.todos) ListTile(title: Text(todo.title)),
+            ],
+          ),
+          error: (String? message) => Center(child: Text(message ?? 'Something went wrong')),
+          orElse: () => const Center(child: CircularProgressIndicator()),
+        ),
+      ),
+    );
+  }
+}
+```
+
+Turn off the network and run it again: the screen shows "No internet connection." without any extra
+code. To load more than one page, continue with [Pagination](#pagination).
+
+## How it works
+
+```
+Remote source  ──▶  Repository  ──▶  Cubit or Bloc  ──▶  Widget
+throws              returns          emits a state
+ApiException        Either<AppError, T>
+     │
+     └── 401, 403 or expired session ──▶  SimplexAuthEventBus  ──▶  app-wide sign-out
+```
+
+| Layer | Extend | Call | It gives you |
+|---|---|---|---|
+| Remote source | `SimplexRestRemoteSource`, `SimplexGraphqlRemoteSource` or `SimplexSupabaseRemoteSource` | `executeRestApiCall`, `executeGraphqlApiCall` or `executeSupabaseCall` | The parsed response, or an `ApiException` |
+| Repository | `SimplexBaseRepository` | `processApiCall` | `Either<AppError, T>` |
+| State | `SimplexCubit` or `SimplexBloc` | `handleAPICall` | A success or failure state |
+
+Only the remote source knows which backend you use. The other layers stay the same.
+
+## Usage
+
+### Remote sources
+
+The `getTodos` call from the quick start, for the other two clients.
+
+**GraphQL**, with a request class [generated by Ferry](doc/networking.md#graphql-with-ferry):
+
+```dart
+class TodoGraphqlSource extends SimplexGraphqlRemoteSource {
+  TodoGraphqlSource(super.client);
+
+  Future<List<Todo>> getTodos({int page = 1, String? search}) async {
+    final GGetTodosData data = await executeGraphqlApiCall(
+      GGetTodosReq((GGetTodosReqBuilder b) => b
+        ..vars.page = page
+        ..vars.search = search),
+    );
+    return <Todo>[
+      for (final GGetTodosData_todos todo in data.todos)
+        Todo(id: todo.id, title: todo.title, completed: todo.completed),
+    ];
+  }
+}
+```
+
+**Supabase**, after `SimplexSupabase.initialize(url: ..., publishableKey: ...)` in `main`:
+
+```dart
+class TodoSupabaseSource extends SimplexSupabaseRemoteSource {
+  TodoSupabaseSource() : super(SimplexSupabase.client);
+
+  static const int pageSize = 20;
+
+  Future<List<Todo>> getTodos({int page = 1, String? search}) => executeSupabaseCall(() async {
+        PostgrestFilterBuilder<List<Map<String, dynamic>>> query =
+            supabaseClient.from('todos').select();
+        if (search != null && search.isNotEmpty) {
+          query = query.ilike('title', '%$search%');
+        }
+        final int start = (page - 1) * pageSize;
+        final List<Map<String, dynamic>> rows = await query
+            .order('created_at', ascending: false)
+            .range(start, start + pageSize - 1);
+        return rows.map(Todo.fromJson).toList();
+      });
+}
+```
+
+The [networking guide](doc/networking.md) covers client setup, uploads, token refresh, RPC, Storage,
+Edge Functions and the exact error mapping.
+
+### Error handling
+
+`onFailure` receives a message that is ready to show. When the next state depends on *which* error
+it was, use `onError` and switch on the backend's error code:
+
+```dart
+class CheckoutCubit extends SimplexCubit<CheckoutState> {
+  CheckoutCubit(this._repository) : super(const CheckoutState.ready());
+
+  final OrderRepository _repository;
+
+  Future<void> placeOrder(String cartId) => handleAPICall<Order>(
+        call: _repository.placeOrder(cartId),
+        onSuccess: CheckoutState.placed,
+        onError: (AppError error) => switch (error.code) {
+          'OUT_OF_STOCK' => const CheckoutState.outOfStock(),
+          'EMAIL_NOT_VERIFIED' => const CheckoutState.needsVerification(),
+          _ => CheckoutState.failed(error.mapErrorMessage((String message) => message)),
+        },
+      );
+}
+```
+
+See the [errors and sessions guide](doc/errors_and_sessions.md) for every error type and for
+validation errors.
+
+### Sessions
+
+Every client reports 401, 403 and expired sessions on one stream. Listen once for the whole app:
+
+```dart
+final StreamSubscription<AuthEvent> subscription =
+    SimplexAuthEventBus.instance.events.listen((AuthEvent event) {
+  if (event.type != AuthErrorType.forbidden) signOut(event.message);
 });
 ```
 
-- Your Dio auth interceptor should refresh and retry. When the refresh fails, pass the error on, or reject with `DioException(requestOptions: options, error: ApiException.sessionExpiredException())`. Don't publish an event from the interceptor too.
-- Several requests that fail together each publish an event, so make sign-out safe to run twice.
-- Pass `notifyAuthErrors: false` (REST, GraphQL and Supabase) for calls where a 401/403 is an expected answer.
-- `AuthEvent.code` carries the backend error code, so the listener can sign out only for a lost session or a blocked account, and leave other 403s (such as `EMAIL_NOT_VERIFIED`) to the feature.
+A 401 is a normal answer to a wrong password. Pass `notifyAuthErrors: false` to calls like sign-in,
+so they don't sign the user out.
 
-#### **Error codes**
-`ApiException` and `AppError` keep the backend's machine-readable error code when the server sends one. Read it with `error.code`. It comes from:
-- REST: `code`, `error.code`, `errorCode` or `error_code` in the error body
-- GraphQL: `extensions.response.code`, then `extensions.code`
-- Supabase: `PostgrestException.code`, `AuthException.code`, `StorageException.error`, or the Edge Function's JSON error body
+### Pagination
 
-Branch on the code, never on the message text, which may be translated. `handleAPICall(onError:)` gives you the whole `AppError`:
+`PagingCubit<K, T>` loads pages of `T` by a key `K`: a page number, an offset or a cursor. Give it a
+function that returns one page and the next key, or `null` after the last page:
 
 ```dart
-await handleAPICall<Order>(
-  call: _repository.placeOrder(cartId),
-  onSuccess: (Order order) => state.copyWith(order: order),
-  onError: (AppError error) => switch (error.code) {
-    'EMAIL_NOT_VERIFIED' => state.copyWith(needsVerification: true),
-    _ => state.copyWith(error: error.mapErrorMessage((String message) => message)),
-  },
+PagingCubit<int, Todo> createTodosPaging(TodoRepository repository) => PagingCubit<int, Todo>(
+      initialKey: 1,
+      useCache: true, // Show the last first page at once while it reloads.
+      cacheKey: 'todos',
+      itemId: (Todo todo) => todo.id, // Skip rows that the next page repeats.
+      fetchFn: (int page, String? search) async {
+        final Either<AppError, List<Todo>> result =
+            await repository.getTodos(page: page, search: search);
+        return result.fold(
+          (AppError error) => throw error.mapErrorMessage((String message) => message),
+          (List<Todo> todos) =>
+              (todos, todos.length == TodoRemoteSource.pageSize ? page + 1 : null),
+        );
+      },
+    );
+```
+
+Copy [`PagedListView`](example/lib/core/widgets/paged_list_view.dart) from the example app into
+yours. It shows any `PagingCubit`, with infinite scroll, pull to refresh, retry and an empty state:
+
+```dart
+class TodosPagedPage extends StatelessWidget {
+  const TodosPagedPage({required this.repository, super.key});
+
+  final TodoRepository repository;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<PagingCubit<int, Todo>>(
+      create: (_) => createTodosPaging(repository)..fetchNext(),
+      child: Scaffold(
+        appBar: AppBar(title: const Text('To-dos')),
+        body: PagedListView<int, Todo>(
+          itemBuilder: (BuildContext context, Todo todo) => ListTile(title: Text(todo.title)),
+        ),
+      ),
+    );
+  }
+}
+```
+
+Change the list without a reload:
+
+```dart
+final PagingCubit<int, Todo> paging = context.read<PagingCubit<int, Todo>>();
+
+paging.prependItem(newTodo);
+paging.updateItem(id: todo.id, updatedItem: todo, getId: (Todo t) => t.id);
+paging.deleteItem(id: todo.id, getId: (Todo t) => t.id);
+await paging.refresh();
+```
+
+> [!TIP]
+> Create one `PagingCubit` per list. To use the same list on another page, pass it on with
+> `BlocProvider.value`. The [pagination guide](doc/pagination.md) shows how, and explains caching,
+> filters and cursors.
+
+### Search
+
+`QueryFilterBloc` waits until the user stops typing, 500 ms by default. Connect it to a
+`PagingCubit`, which drops the results of outdated searches:
+
+```dart
+class SearchableTodos extends StatelessWidget {
+  const SearchableTodos({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<QueryFilterBloc>(
+      create: (_) => QueryFilterBloc(),
+      child: BlocListener<QueryFilterBloc, QueryFilterState>(
+        listener: (BuildContext context, QueryFilterState state) =>
+            context.read<PagingCubit<int, Todo>>().changeSearch(state.query),
+        child: Column(
+          children: <Widget>[
+            Builder(
+              builder: (BuildContext context) => SimplexTextField(
+                hintText: 'Search to-dos',
+                onChanged: context.read<QueryFilterBloc>().onSearchOrFilterChange,
+              ),
+            ),
+            Expanded(
+              child: PagedListView<int, Todo>(
+                itemBuilder: (_, Todo todo) => ListTile(title: Text(todo.title)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+```
+
+### Forms
+
+A `Field` holds a value and its error. Validate it with a list of functions; the first message wins:
+
+```dart
+final Field<String> email = const Field<String>(value: 'jane@').validate(
+  <String? Function(String)>[
+    (String value) => value.isEmpty ? 'Enter your email.' : null,
+    (String value) => value.endsWith('@') ? 'Enter a valid email address.' : null,
+  ],
 );
+
+print(email.isValid); // false
+print(email.errorMessage); // Enter a valid email address.
 ```
 
-#### Localizing Simplex fallback messages
+The [forms guide](doc/forms.md) builds a complete sign-in form with `FormMixin`, a cubit and
+`SimplexFormField`.
 
-Simplex keeps backend-provided error messages as returned by the server. Its
-own fallback messages (for example, when a response has no message) default to
-English and can be resolved through the app's active localization at runtime.
-The [localization setup guide](doc/localization.md) includes the app's Flutter
-localization configuration, the complete English ARB catalog, and an
-exhaustive mapping for every Simplex message key.
+### Widgets
 
-#### **Repository**
-Use `SimplexBaseRepository` to wrap remote calls into an `EitherResponse`. It converts `ApiException` (data layer) into `AppError` (domain layer) automatically.
-
-### 2. State Management (`SimplexBloc` & `SimplexCubit`)
-The base BLoC classes provide `handleAPICall`, which bridges the Repository's `Either` response directly to your UI state updates.
-
-### 3. Pagination with `PagingCubit`
-The refactored `PagingCubit` handles infinite scrolling with ease.
+| Widget | Use it for |
+|---|---|
+| `SimplexTextField` | Plain text input, with four [label styles](doc/form_field_label_styles.md) |
+| `SimplexFormField` | Text input inside a `Form`, with a validator and an optional password toggle |
+| `SimplexCachedNetworkImage` | Network images with a disk cache, a shimmer placeholder and an error widget |
+| `SimplexSvgImage` | SVG assets, with an optional tint |
 
 ```dart
-final cubit = PagingCubit<int, User>(
-  initialKey: 1,
-  useCache: true, // Shows the cached first page at once; the first fetchNext() reloads it
-  cacheKey: 'users', // Optional: needed when two lists share the same cubit type
-  fetchFn: (page, search) async {
-    final (items, nextKey) = await repository.getUsers(page: page, search: search);
-    return (items, nextKey);
-  },
-);
-```
-
-### 4. Advanced Forms
-`Field<T>` now supports multiple validators and a simplified state management.
-
-```dart
-final emailField = Field<String>(value: '').validate([
-  (value) => value.isEmpty ? 'Required' : null,
-  (value) => !value.contains('@') ? 'Invalid' : null,
-]);
-```
-
-### 5. Text Fields
-`SimplexTextField` wraps Flutter's `TextField` with Simplex decoration defaults and the OFTA, IFTA, NTCH and HINT label styles. IFTA is the default. It is a plain text input; use `SimplexFormField` when you need `Form` integration or validation.
-
-```dart
-import 'package:material_ui/material_ui.dart';
-import 'package:simplex_flutter/simplex_ui.dart';
-
-SimplexTextField(
-  labelText: 'Email address',
-  hintText: 'name@example.com',
-  keyboardType: TextInputType.emailAddress,
-  // IFTA is the default; choose another style when it suits the form.
-  labelStyle: AppFieldLabelStyle.infieldTop,
+Column(
+  children: <Widget>[
+    const SimplexTextField(
+      labelText: 'Email address',
+      hintText: 'name@example.com',
+      labelStyle: AppFieldLabelStyle.externalTop,
+    ),
+    SimplexCachedNetworkImage(
+      imageUrl: user.avatarUrl,
+      width: 48,
+      height: 48,
+      fit: BoxFit.cover,
+      errorWidget: const Icon(Icons.person),
+    ),
+    SimplexSvgImage(
+      'assets/icons/logo.svg',
+      width: 24,
+      color: Colors.indigo,
+      setColorFilter: true,
+    ),
+  ],
 )
 ```
 
-Choose a label style with `labelStyle`:
+### Configuration
 
-- `AppFieldLabelStyle.externalTop` (OFTA) places a persistent label above the field.
-- `AppFieldLabelStyle.infieldTop` (IFTA) floats the label inside an unbroken outline. This is the default.
-- `AppFieldLabelStyle.notchedBorder` (NTCH) uses a standard notched outline.
-- `AppFieldLabelStyle.hintOnly` (HINT) shows the label as a hint that disappears after text entry.
-
-Pass an `InputDecoration` through `inputDecoration` for other Material decoration settings. Explicit `SimplexTextField` properties, such as `labelText`, `hintText`, and border options, take precedence over matching values in that decoration.
-
-See the [developer guide to field label styles](doc/form_field_label_styles.md) for the behavior and naming standard.
-
-### 6. Logging
-`SimplexAppLogger` writes everything the package logs. Replace its logger to change the printer, the output or the level, for example in release builds or in tests:
+**Messages.** Server messages are shown as sent. Simplex's own messages, such as "No internet
+connection.", are in English until you translate them. Return `null` to keep the default:
 
 ```dart
-import 'package:logger/logger.dart';
-import 'package:simplex_flutter/simplex_logging.dart';
+SimplexMessages.configure(
+  (SimplexMessageKey key) => switch (key) {
+    SimplexMessageKey.noInternetConnection => 'Sin conexión a internet.',
+    SimplexMessageKey.sessionExpired => 'Tu sesión ha caducado.',
+    _ => null,
+  },
+);
+```
 
+The [localization guide](doc/localization.md) connects this to `gen-l10n`.
+
+**Logging.** Replace the logger to change the level, the format or the output. `Logger` comes from
+[`logger`](https://pub.dev/packages/logger):
+
+```dart
 SimplexAppLogger.logger = Logger(
-  level: Level.warning,
+  level: kReleaseMode ? Level.warning : Level.debug,
   printer: SimplePrinter(),
 );
 ```
 
-`SupabaseLoggerClient` (pass it as `httpClient` to `SimplexSupabase.initialize`) logs each request and response. Credential headers such as `Authorization` and `apikey` are logged as `<redacted>`.
+**Environments.** Implement `EnvVars` once per environment, and call `Env.instance.initEnv(ProdEnv())`
+before `runApp`. Then read values anywhere, for example `Env.instance.baseUrl`:
 
----
+```dart
+class ProdEnv extends EnvVars {
+  @override
+  String get baseUrl => 'https://api.example.com';
 
-## 🔄 Migration Guide (0.0.8 to 0.0.9)
+  @override
+  String get graphqlEndPoint => 'https://api.example.com/graphql';
 
-### Error codes
-- `ApiException.serverException`, `unAuthorizedException` and `forbiddenException`, and `AppError.serverError`, `unAuthorized` and `unAuthenticated`, take an optional `code`. Their `when`/`maybeWhen` callbacks get the extra arguments, for example `serverError: (String message, String? code) => ...` and `unAuthorized: (String? message, String? code) => ...`. Code that creates these errors compiles unchanged.
-- **401 vs 403 in the domain**: a 401 or an expired session is now `AppError.unAuthenticated`, and a 403 is `AppError.unAuthorized`. Before, all three were `unAuthorized`. Both keep the server message, so `onFailure` shows it instead of a generic text.
-- If you only need the text, `error.mapErrorMessage((String message) => message)` keeps working for every case and needs no change.
+  @override
+  String get androidClientId => 'android-client-id';
 
-## 🔄 Migration Guide (0.0.7 to 0.0.8)
+  @override
+  String get iosClientId => 'ios-client-id';
 
-### Paging Refactor
-- **State Change**: `PagingState.pages` (List of Lists) is now `PagingState.items` (Flat List).
-- **Key Change**: `PagingState.keys` is replaced by `initialKey` and `nextKey`.
-- **Method Change**: `prependItem`, `appendItem`, `deleteItem`, and `updateItem` now operate on the flat `items` list.
-
-### Error Pipeline
-- **REST auth events**: 401/403 REST responses are now published on `SimplexAuthEventBus`, as GraphQL and Supabase already were. If your Dio auth interceptor publishes its own event after a failed refresh, remove that call, and pass `notifyAuthErrors: false` to sign-in style calls.
-- **REST status**: any 2xx is a success. Before, anything but 200 threw.
-- **No stuck loading**: a non-`AppError` thrown inside `handleAPICall` (or inside `onSuccess`) now emits `onFailure`. An `AppError` with no `onInvalid` also falls back to `onFailure`.
-- **Connection errors**: map to `ApiException.network()` instead of a timeout.
-
----
-
-## 🛠 Getting Started
-
-### Installation
-Add the package to your `pubspec.yaml`:
-
-```yaml
-dependencies:
-  simplex_flutter: ^0.1.0
+  @override
+  String get serverClientId => 'server-client-id';
+}
 ```
 
-### Code Generation
-Simplex relies on `freezed` and `json_serializable`. Run the generator:
+## Guides
 
-```bash
-dart run build_runner build
+| Guide | Covers |
+|---|---|
+| [Networking](doc/networking.md) | REST, GraphQL and Supabase setup, token refresh, error mapping |
+| [Errors and sessions](doc/errors_and_sessions.md) | `ApiException`, `AppError`, error codes, app-wide sign-out |
+| [Pagination](doc/pagination.md) | A reusable list widget, sharing a list, caching, filters, cursors |
+| [Forms](doc/forms.md) | `Field`, `FormMixin`, `BlocStatus`, a sign-in form |
+| [Text field label styles](doc/form_field_label_styles.md) | The four label styles of `SimplexTextField` |
+| [Localization](doc/localization.md) | Translating Simplex's messages with `gen-l10n` |
+| [Migration](doc/migration.md) | Upgrading from an earlier version |
+
+## Example app
+
+The [example app](example) shows REST and GraphQL lists, forms, and a Supabase to-do list:
+
+```sh
+cd example
+flutter run
 ```
 
----
+## Contributing
 
-## 📄 License
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Report bugs and suggest features in the [issue tracker](https://github.com/basnetjiten/simplex/issues).
+Before you open a pull request, make sure these pass:
+
+```sh
+flutter analyze lib test
+flutter test
+```
+
+See the [changelog](CHANGELOG.md) for what's new.
+
+## License
+
+[MIT](LICENSE)

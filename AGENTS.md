@@ -78,6 +78,8 @@ If a session expires or is invalidated server-side, the app reacts in two ways:
 
 The Dio `AuthInterceptor` only refreshes and retries. When the refresh fails it passes the error on (or rejects with `ApiException.sessionExpiredException` as the `DioException.error`) and does not publish an event itself, so each failed call produces exactly one event.
 
+A GraphQL server usually sends a 401 inside an HTTP 200 answer, so Dio's `onError` never sees it. `getValidAccessToken()` covers an expired token by refreshing it before the request. For a token that the server rejects earlier, turn the answer into a 401 in `onResponse`, as the interceptor in `doc/networking.md` does.
+
 Calls where a 401/403 is an expected answer, such as sign-in with a wrong password, pass `notifyAuthErrors: false` to `executeRestApiCall`, `executeGraphqlApiCall` or `executeSupabaseCall`.
 
 `AuthEvent.code` is the backend error code. The listener signs out on a 401, and on a 403 only for codes that mean the account is blocked. Other 403s, such as `EMAIL_NOT_VERIFIED`, are handled by the feature that made the call.
@@ -86,7 +88,7 @@ Calls where a 401/403 is an expected answer, such as sign-in with a wrong passwo
 `ApiException` and `AppError` keep the backend's machine-readable code; read it with `error.code`. A cubit that needs a different state per code uses `handleAPICall(onError: (AppError error) => ...)` and switches on `error.code`, never on the message text.
 
 ### `AppAuthErrorCubit` & Global Logout
-The `AppAuthErrorCubit` listens to the event bus and updates its state. The `app.dart` listener then handles navigation:
+The `AppAuthErrorCubit` listens to the event bus and updates its state. A cubit ignores a state that equals its current one, so emit `initial()` before each error state. Otherwise the same error signs the user out only once until the app restarts. The `app.dart` listener then handles navigation:
 
 ```dart
 BlocListener<AppAuthErrorCubit, AppAuthErrorState>(
@@ -133,6 +135,8 @@ if (response.hasErrors) {
 }
 ```
 
+A 401 or 403 is read from the first GraphQL error, in this order: `extensions.response.statusCode` or `extensions.originalError.statusCode` (NestJS), `extensions.code` (`UNAUTHENTICATED`, `FORBIDDEN`), then the HTTP status of the answer. With an HTTP error status, Ferry leaves `graphqlErrors` empty and puts the answer in `linkException`. An `ApiException` that a Dio interceptor rejects with is thrown unchanged, as for REST.
+
 ---
 
 ## 7. Pagination Flow Using `PagingCubit`
@@ -151,6 +155,7 @@ final pagingCubit = PagingCubit<int, MyItemModel>(
   initialKey: 1,
   cacheKey: 'MyUniqueList', // Optional; defaults to the cubit type. Set it when two lists share a type.
   useCache: true,
+  itemId: (MyItemModel item) => item.id, // Optional; skips rows that a later page repeats.
   fetchFn: (int pageKey, String? searchKeyword) async {
     // 2. Fetch from repository
     final response = await repository.fetchItems(page: pageKey, search: searchKeyword);
@@ -175,6 +180,14 @@ The cubit also allows for local state mutation directly without needing network 
 - `pagingCubit.updateItem(id: '123', updatedItem: item, getId: (i) => i.id)`
 - `pagingCubit.deleteItem(id: '123', getId: (i) => i.id)`
 
+With `useCache`, `prependItem`, `updateItem` and `deleteItem` change the cached first page too.
+
+### Sharing and caching rules
+- Create one cubit per list, never one for the whole app. To use the same list on another page, pass it with `BlocProvider.value`.
+- Render lists with one generic widget that reads the nearest `PagingCubit<K, T>`; see `example/lib/core/widgets/paged_list_view.dart`.
+- When `fetchFn` applies a filter, use one cubit and one `cacheKey` per filter.
+- Call `CubitCacheStoreHelper.clearAll()` on sign-out.
+
 > [!TIP]
 > Use **Subclassing** only when you need to add custom methods (e.g. `upvote()`). For simple lists, **Direct Instantiation** with a `cacheKey` is preferred to reduce boilerplate.
 ## 8. Working on this package
@@ -183,4 +196,5 @@ The cubit also allows for local state mutation directly without needing network 
 - `flutter test` runs the suite. `flutter test --coverage` writes `coverage/lcov.info`, which git ignores.
 - Regenerate Freezed and JSON code with `dart run build_runner build`.
 - Tests use small hand-written fakes instead of a mocking library: a Dio `HttpClientAdapter` stub, a ferry `Client` fake, `MockClient` from `package:http/testing.dart`, and a fake `BaseCacheManager` for images. Log output can be captured by assigning `SimplexAppLogger.logger`.
+- Test GraphQL errors through a real ferry `Client` on a `DioLink` over the Dio stub, as `_HttpSource` does in `test/graphql_remote_source_test.dart`. An `OperationResponse` built by hand hides where Ferry puts an HTTP error.
 - `example/` is a consumer of the public API. After an API change run `flutter analyze` and `flutter test` there too.

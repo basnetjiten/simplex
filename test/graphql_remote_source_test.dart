@@ -1,9 +1,13 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:ferry/ferry.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gql/language.dart' show parseString;
+import 'package:gql_dio_link/gql_dio_link.dart';
 import 'package:gql_exec/gql_exec.dart' show GraphQLError, Operation;
 import 'package:simplex_flutter/simplex_base.dart';
 import 'package:simplex_flutter/simplex_core.dart';
@@ -69,6 +73,73 @@ _Source _source(OperationResponse<String, Object?> response) => _Source(
 
 GraphQLError _error(String message, [Map<String, dynamic>? extensions]) =>
     GraphQLError(message: message, extensions: extensions);
+
+/// Answers every HTTP request with [respond], which may also throw.
+class _Adapter implements HttpClientAdapter {
+  _Adapter(this.respond);
+
+  final ResponseBody Function(RequestOptions options) respond;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => respond(options);
+
+  @override
+  void close({bool force = false}) {}
+}
+
+Dio _dio(ResponseBody Function(RequestOptions options) respond) =>
+    Dio()..httpClientAdapter = _Adapter(respond);
+
+/// A server that answers with [status] and [body] as JSON.
+Dio _server(int status, Object? body) => _dio(
+  (_) => ResponseBody.fromString(
+    body == null ? '' : jsonEncode(body),
+    status,
+    headers: <String, List<String>>{
+      Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+    },
+  ),
+);
+
+/// The body of a GraphQL answer with one error.
+Map<String, Object> _errorBody(
+  String message,
+  Map<String, Object> extensions,
+) => <String, Object>{
+  'errors': <Object>[
+    <String, Object>{'message': message, 'extensions': extensions},
+  ],
+};
+
+/// Runs a query the way an app does: through a real ferry [Client] on a [Dio].
+///
+/// Ferry reports an HTTP error status in another place than an error in a 200
+/// answer. A response built by hand, as in [_response], doesn't show that.
+class _HttpSource extends SimplexGraphqlRemoteSource {
+  _HttpSource(Dio dio)
+    : super(
+        Client(link: DioLink('https://example.invalid/graphql', client: dio)),
+      );
+
+  final JsonOperationRequest _query = JsonOperationRequest(
+    operation: Operation(document: parseString('query GetThing { thing }')),
+    fetchPolicy: FetchPolicy.NoCache,
+    vars: const <String, dynamic>{},
+  );
+
+  Future<Map<String, dynamic>> run({bool notifyAuthErrors = true}) =>
+      executeGraphqlApiCall(_query, notifyAuthErrors: notifyAuthErrors);
+
+  /// What an app gets for a refresh call that it sends without [run].
+  Future<ApiException> refreshError() async =>
+      (await graphqlClient!.request(_query).first).toGraphqlApiException(
+        forceLogout: true,
+      );
+}
 
 Future<List<AuthEvent>> _eventsDuring(Future<void> Function() body) async {
   final List<AuthEvent> events = <AuthEvent>[];
@@ -173,6 +244,254 @@ void main() {
     });
   });
 
+  group('over a real client', () {
+    const Map<String, Object> httpError = <String, Object>{
+      'statusCode': 401,
+      'message': 'Token expired',
+    };
+    const ApiException tokenExpired = ApiException.unAuthorizedException(
+      message: 'Token expired',
+      code: 'UNAUTHENTICATED',
+    );
+
+    test('returns the data', () async {
+      final Dio dio = _server(200, <String, Object>{
+        'data': <String, Object>{'thing': 'a'},
+      });
+      expect(await _HttpSource(dio).run(), containsPair('thing', 'a'));
+    });
+
+    // Every way a server or an interceptor can say that the session is lost.
+    final Map<String, (Dio, ApiException, AuthErrorType)> lostSessions =
+        <String, (Dio, ApiException, AuthErrorType)>{
+          '401 in extensions.response': (
+            _server(
+              200,
+              _errorBody('Unauthorized', <String, Object>{
+                'code': 'UNAUTHENTICATED',
+                'response': httpError,
+              }),
+            ),
+            tokenExpired,
+            AuthErrorType.unAuthenticated,
+          ),
+          '401 in extensions.originalError': (
+            _server(
+              200,
+              _errorBody('Unauthorized', <String, Object>{
+                'code': 'UNAUTHENTICATED',
+                'originalError': httpError,
+              }),
+            ),
+            tokenExpired,
+            AuthErrorType.unAuthenticated,
+          ),
+          'code UNAUTHENTICATED': (
+            _server(
+              200,
+              _errorBody('Token expired', <String, Object>{
+                'code': 'UNAUTHENTICATED',
+              }),
+            ),
+            tokenExpired,
+            AuthErrorType.unAuthenticated,
+          ),
+          'code FORBIDDEN': (
+            _server(
+              200,
+              _errorBody('Not yours', <String, Object>{'code': 'FORBIDDEN'}),
+            ),
+            const ApiException.forbiddenException(
+              message: 'Not yours',
+              code: 'FORBIDDEN',
+            ),
+            AuthErrorType.forbidden,
+          ),
+          'HTTP 401 with a GraphQL error': (
+            _server(
+              401,
+              _errorBody('Token expired', <String, Object>{
+                'code': 'UNAUTHENTICATED',
+              }),
+            ),
+            tokenExpired,
+            AuthErrorType.unAuthenticated,
+          ),
+          'HTTP 401 with a GraphQL error that has its own code': (
+            _server(
+              401,
+              _errorBody('Token expired', <String, Object>{'code': 'JWT_OLD'}),
+            ),
+            const ApiException.unAuthorizedException(
+              message: 'Token expired',
+              code: 'JWT_OLD',
+            ),
+            AuthErrorType.unAuthenticated,
+          ),
+          'HTTP 401 with a JSON body': (
+            _server(401, httpError),
+            const ApiException.unAuthorizedException(message: 'Token expired'),
+            AuthErrorType.unAuthenticated,
+          ),
+          'HTTP 401 without a body': (
+            _server(401, null),
+            const ApiException.unAuthorizedException(),
+            AuthErrorType.unAuthenticated,
+          ),
+          'HTTP 401 that validateStatus lets through': (
+            _server(401, httpError)..options.validateStatus = (_) => true,
+            const ApiException.unAuthorizedException(message: 'Token expired'),
+            AuthErrorType.unAuthenticated,
+          ),
+          'HTTP 403 with a JSON body': (
+            _server(403, <String, Object>{
+              'message': 'Blocked',
+              'code': 'ACCOUNT_LOCKED',
+            }),
+            const ApiException.forbiddenException(
+              message: 'Blocked',
+              code: 'ACCOUNT_LOCKED',
+            ),
+            AuthErrorType.forbidden,
+          ),
+          'an interceptor that rejects with an ApiException': (
+            _server(200, null)
+              ..interceptors.add(
+                InterceptorsWrapper(
+                  onRequest: (RequestOptions options, handler) =>
+                      handler.reject(
+                        DioException(
+                          requestOptions: options,
+                          error: const ApiException.sessionExpiredException(
+                            message: 'Refresh failed',
+                          ),
+                        ),
+                      ),
+                ),
+              ),
+            const ApiException.sessionExpiredException(
+              message: 'Refresh failed',
+            ),
+            AuthErrorType.sessionExpired,
+          ),
+        };
+
+    lostSessions.forEach((
+      String name,
+      (Dio, ApiException, AuthErrorType) lostSession,
+    ) {
+      final (Dio dio, ApiException exception, AuthErrorType type) = lostSession;
+
+      test('$name is thrown and published', () async {
+        final List<AuthEvent> events = await _eventsDuring(
+          () => expectLater(_HttpSource(dio).run(), throwsA(exception)),
+        );
+        expect(events.single.type, type);
+        expect(events.single.code, exception.code);
+      });
+    });
+
+    test('notifyAuthErrors: false keeps an HTTP 401 to the caller', () async {
+      final List<AuthEvent> events = await _eventsDuring(
+        () => expectLater(
+          _HttpSource(_server(401, httpError)).run(notifyAuthErrors: false),
+          throwsA(
+            const ApiException.unAuthorizedException(message: 'Token expired'),
+          ),
+        ),
+      );
+      expect(events, isEmpty);
+    });
+
+    // Errors that say nothing about the session.
+    final Map<String, (Dio, ApiException)> otherErrors =
+        <String, (Dio, ApiException)>{
+          'an HTTP error keeps the message and the code of the server': (
+            _server(503, <String, Object>{
+              'message': 'Down for maintenance',
+              'code': 'MAINTENANCE',
+            }),
+            const ApiException.serverException(
+              message: 'Down for maintenance',
+              code: 'MAINTENANCE',
+            ),
+          ),
+          'an HTTP error with a GraphQL error keeps the code': (
+            _server(
+              400,
+              _errorBody('Cannot query field "thing"', <String, Object>{
+                'code': 'GRAPHQL_VALIDATION_FAILED',
+              }),
+            ),
+            const ApiException.serverException(
+              message: 'Server Error',
+              code: 'GRAPHQL_VALIDATION_FAILED',
+            ),
+          ),
+          'a timeout is a timeout': (
+            _dio(
+              (RequestOptions options) => throw DioException.receiveTimeout(
+                timeout: Duration.zero,
+                requestOptions: options,
+              ),
+            ),
+            const ApiException.timeOut(message: 'Time out Error'),
+          ),
+          'no connection is a network error': (
+            _dio(
+              (RequestOptions options) => throw DioException.connectionError(
+                requestOptions: options,
+                reason: 'offline',
+              ),
+            ),
+            const ApiException.network(),
+          ),
+        };
+
+    otherErrors.forEach((String name, (Dio, ApiException) error) {
+      final (Dio dio, ApiException exception) = error;
+
+      test('$name, and is not published', () async {
+        final List<AuthEvent> events = await _eventsDuring(
+          () => expectLater(_HttpSource(dio).run(), throwsA(exception)),
+        );
+        expect(events, isEmpty);
+      });
+    });
+
+    test('forceLogout ends the session when the refresh is refused', () async {
+      const ApiException sessionExpired = ApiException.sessionExpiredException(
+        message: 'Token expired',
+      );
+      expect(
+        await _HttpSource(_server(401, httpError)).refreshError(),
+        sessionExpired,
+      );
+      expect(
+        await _HttpSource(
+          _server(
+            200,
+            _errorBody('Bad Request', <String, Object>{
+              'originalError': <String, Object>{
+                'statusCode': 400,
+                'message': 'Token expired',
+              },
+            }),
+          ),
+        ).refreshError(),
+        sessionExpired,
+      );
+    });
+
+    test('forceLogout keeps the session when the server is down', () async {
+      expect(
+        await _HttpSource(_server(503, <String, Object>{'message': 'Down'}))
+            .refreshError(),
+        const ApiException.serverException(message: 'Down'),
+      );
+    });
+  });
+
   group('toGraphqlApiException', () {
     test('forceLogout turns an HTTP error into sessionExpired', () {
       final ApiException e = _response(
@@ -209,6 +528,46 @@ void main() {
         forbidden(<String>[]),
         const ApiException.forbiddenException(message: 'GraphQL message'),
       );
+    });
+
+    test('a 401 without any message gets the generic one', () {
+      final ApiException e = _response(
+        errors: <GraphQLError>[
+          _error('', <String, dynamic>{'code': 'UNAUTHENTICATED'}),
+        ],
+      ).toGraphqlApiException();
+      expect(
+        e,
+        const ApiException.unAuthorizedException(
+          message: 'An error occurred',
+          code: 'UNAUTHENTICATED',
+        ),
+      );
+    });
+
+    test('reads the code when the HTTP error has no status', () {
+      // NestJS sends the string of `HttpException('Not yours', 403)` as is.
+      for (final Object? httpError in <Object?>[
+        'Not yours',
+        <String, dynamic>{'message': 'Not yours'},
+        <String, dynamic>{'statusCode': '403', 'message': 'Not yours'},
+      ]) {
+        final ApiException e = _response(
+          errors: <GraphQLError>[
+            _error('Not yours', <String, dynamic>{
+              'code': 'FORBIDDEN',
+              'originalError': httpError,
+            }),
+          ],
+        ).toGraphqlApiException();
+        expect(
+          e,
+          const ApiException.forbiddenException(
+            message: 'Not yours',
+            code: 'FORBIDDEN',
+          ),
+        );
+      }
     });
 
     test('another status keeps the GraphQL message', () {
